@@ -114,6 +114,28 @@ func (S *Server) UploadFileHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(fmt.Sprintf(`{"%s": "/%s"}`, respKey, filePath)))
 }
 
+// AvatarHandler serves the default avatar and the files in uploads/Avatars.
+func (S *Server) AvatarHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		tools.SendJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	filePath := "uploads/default.jpg"
+	if r.URL.Path != "/"+filePath {
+		name := strings.TrimPrefix(r.URL.Path, "/uploads/Avatars/")
+		// a plain file name only: no listing, no sub-folders, no traversal
+		if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+			http.NotFound(w, r)
+			return
+		}
+		filePath = "uploads/Avatars/" + name
+	}
+
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeFile(w, r, filePath)
+}
+
 func (S *Server) ProtectedFileHandler(w http.ResponseWriter, r *http.Request) {
 	banned, userID := S.ActionMiddleware(r, http.MethodGet, true, false)
 	if banned {
