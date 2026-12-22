@@ -947,7 +947,7 @@ func (S *Server) SendGroupMessageHandler(w http.ResponseWriter, r *http.Request)
 
 	// Get sender info
 	var sender User
-	S.db.QueryRow("SELECT first_name, last_name, nickname, avatar FROM users WHERE id = ?", userID).Scan(&sender.FirstName, &sender.LastName, &sender.Nickname, &sender.AvatarUrl)
+	S.db.QueryRow("SELECT first_name, last_name, COALESCE(nickname, ''), avatar FROM users WHERE id = ?", userID).Scan(&sender.FirstName, &sender.LastName, &sender.Nickname, &sender.AvatarUrl)
 
 	messagePayload := map[string]interface{}{
 		"id":        msgID,
@@ -1007,7 +1007,7 @@ func (S *Server) GetGroupMembersHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	rows, err := S.db.Query(`
-		SELECT u.id, u.first_name, u.last_name, u.nickname, u.avatar, u.is_private, u.url
+		SELECT u.id, u.first_name, u.last_name, COALESCE(u.nickname, ''), u.avatar, u.is_private, u.url
 		FROM group_members gm
 		JOIN users u ON gm.user_id = u.id
 		WHERE gm.group_id = ?
