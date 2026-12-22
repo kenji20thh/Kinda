@@ -177,7 +177,7 @@ func (S *Server) AddUser(user User) error {
 	user = refactorUserData(user)
 
 	query := `INSERT INTO users (first_name, last_name, birthdate, age, avatar, nickname, about_me,email,password,gender, url)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+		VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, ?, ?, ?)`
 	_, err = S.db.Exec(query,
 		html.EscapeString(user.FirstName),
 		html.EscapeString(user.LastName),
@@ -218,7 +218,7 @@ func (S *Server) GetUserData(url string, id int) (UserData, error) {
 	var user UserData
 
 	err := S.db.QueryRow(`
-		SELECT id, first_name, last_name, nickname, email, birthdate, avatar, about_me, is_private, created_at, url, age
+		SELECT id, first_name, last_name, COALESCE(nickname, ''), email, birthdate, avatar, about_me, is_private, created_at, url, age
 		FROM users 
 		WHERE url = ? OR id = ?
 	`, url, id).Scan(
