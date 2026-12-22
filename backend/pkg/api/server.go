@@ -64,6 +64,11 @@ func (S *Server) initRoutes() {
 	S.mux.HandleFunc("/api/file", S.AuthMiddleware(http.HandlerFunc(S.ProtectedFileHandler)))
 	S.mux.HandleFunc("/api/upload-file", S.UploadFileHandler)
 
+	// Avatars are public: the frontend loads them with plain <img> tags.
+	// Other uploads stay behind the permission checks of /api/file.
+	S.mux.HandleFunc("/uploads/Avatars/", S.AvatarHandler)
+	S.mux.HandleFunc("/uploads/default.jpg", S.AvatarHandler)
+
 	//user handlers
 	S.mux.HandleFunc("/api/register", S.RegisterHandler)
 	S.mux.HandleFunc("/api/user/update", S.AuthMiddleware(http.HandlerFunc(S.UpdateUserHandler)))
