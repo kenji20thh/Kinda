@@ -14,7 +14,7 @@ import (
 func GetAge(DateOfBirth string) int {
 	birthTime, err := time.Parse("2006-01-02T15:04:05.000Z", DateOfBirth)
 	if err != nil {
-		panic(err)
+		return -1 // rejected by IsValidAge
 	}
 	now := time.Now()
 	age := now.Year() - birthTime.Year()
@@ -61,8 +61,8 @@ func ToLower(s string) string {
 
 // convert email to username without domain
 func ToUsername(s string) string {
-	s = s[:strings.Index(s, "@")] + strconv.Itoa(int(time.Now().Unix()))
-	return s
+	name, _, _ := strings.Cut(s, "@") // a bad email is rejected by validation
+	return name + strconv.Itoa(int(time.Now().Unix()))
 }
 
 func ContainsHTML(body string) bool {
