@@ -83,6 +83,7 @@ type Message struct {
 	ChatID    int    `json:"chat_id"`
 	SenderID  int    `json:"sender_id"`
 	Content   string `json:"content"`
+	Image     string `json:"image,omitempty"`
 	Type      string `json:"type"`
 	IsOwn     bool   `json:"isOwn"`
 	Timestamp string `json:"timestamp"`
@@ -114,6 +115,7 @@ type Comment struct {
 		Avatar   string `json:"avatar,omitempty"`
 	} `json:"author,omitempty"`
 	Content   string `json:"content"`
+	Image     string `json:"image,omitempty"`
 	Type      string `json:"type"`
 	CreatedAt string `json:"createdAt"`
 }
@@ -121,6 +123,7 @@ type Comment struct {
 type CommentRequest struct {
 	PostID  int    `json:"postId"`
 	Content string `json:"content"`
+	Image   string `json:"image"`
 	Type    string `json:"type"`
 }
 

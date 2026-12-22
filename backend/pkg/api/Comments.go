@@ -26,7 +26,17 @@ func (S *Server) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if strings.TrimSpace(commnet.Content) == "" {
+	if commnet.Image != "" && ((commnet.Type != "image" && commnet.Type != "gif") ||
+		!isUploadedFile(commnet.Image, "/uploads/Comments/")) {
+		http.Error(w, "Invalid image", http.StatusBadRequest)
+		return
+	}
+	if commnet.Type == "image" && commnet.Image == "" {
+		http.Error(w, "Image is required", http.StatusBadRequest)
+		return
+	}
+
+	if strings.TrimSpace(commnet.Content) == "" && commnet.Image == "" {
 		http.Error(w, "Content cannot be empty", http.StatusBadRequest)
 		return
 	}
@@ -99,7 +109,7 @@ func (S *Server) GetCommentsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (S *Server) CreateComment(userID int, comment CommentRequest) (int, error) {
-	sqlRes, err := S.db.Exec("INSERT INTO comments (user_id, content, post_id, type) VALUES (?, ?, ?, ?)", userID, comment.Content, comment.PostID, comment.Type)
+	sqlRes, err := S.db.Exec("INSERT INTO comments (user_id, content, post_id, type, image) VALUES (?, ?, ?, ?, NULLIF(?, ''))", userID, comment.Content, comment.PostID, comment.Type, comment.Image)
 	if err != nil {
 		return 0, err
 	}
@@ -110,7 +120,7 @@ func (S *Server) CreateComment(userID int, comment CommentRequest) (int, error) 
 func (S *Server) GetComments(postID int) ([]Comment, error) {
 	rows, err := S.db.Query(`
 		SELECT 
-			c.id, c.content, c.created_at, c.type,
+			c.id, c.content, c.created_at, c.type, COALESCE(c.image, ''),
 			u.first_name || ' ' || u.last_name AS name, 
 			u.nickname, u.avatar
 		FROM comments c
@@ -133,6 +143,7 @@ func (S *Server) GetComments(postID int) ([]Comment, error) {
 			&comment.Content,
 			&comment.CreatedAt,
 			&comment.Type,
+			&comment.Image,
 			&authorName,
 			&authorUsername,
 			&authorAvatar,
@@ -155,7 +166,7 @@ func (S *Server) GetComments(postID int) ([]Comment, error) {
 func (S *Server) GetCommentByID(commentID int) (Comment, error) {
 	row := S.db.QueryRow(`
 		SELECT 
-			c.id, c.content, c.created_at, c.type,
+			c.id, c.content, c.created_at, c.type, COALESCE(c.image, ''),
 			u.first_name || ' ' || u.last_name AS name, 
 			u.nickname, u.avatar
 		FROM comments c
@@ -171,6 +182,7 @@ func (S *Server) GetCommentByID(commentID int) (Comment, error) {
 		&comment.Content,
 		&comment.CreatedAt,
 		&comment.Type,
+		&comment.Image,
 		&authorName,
 		&authorUsername,
 		&authorAvatar,

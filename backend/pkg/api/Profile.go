@@ -108,6 +108,16 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+	// accept only no avatar, the default, an uploaded avatar, or the current one
+	if user.Avatar != "" && user.Avatar != "/uploads/default.jpg" &&
+		!isUploadedFile(user.Avatar, "/uploads/Avatars/") {
+		var current string
+		if err := S.db.QueryRow(`SELECT avatar FROM users WHERE id = ?`, id).Scan(&current); err != nil || current != user.Avatar {
+			tools.SendJSONError(w, "Invalid avatar", http.StatusBadRequest)
+			return
+		}
+	}
+
 	err := S.RemoveOldAvatar(id, user.Avatar)
 	if err != nil {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
@@ -168,17 +178,23 @@ func (S *Server) RemoveOldAvatar(userID int, newAvatar string) error {
 		return err
 	}
 
-	if oldAvatar == "/uploads/default.jpg" || oldAvatar == newAvatar {
+	// delete nothing but an uploaded avatar: never an arbitrary path
+	if oldAvatar == newAvatar || !isUploadedFile(oldAvatar, "/uploads/Avatars/") {
 		return nil
 	}
-	// Remove the avatar file from uploads folder if it exists and is not empty
-	if oldAvatar != "" {
-		avatarPath := fmt.Sprintf(".%s", oldAvatar)
-		if err := os.Remove(avatarPath); err != nil && !os.IsNotExist(err) {
-			return err
-		}
+
+	// keep the file if another user's profile points to it
+	var others int
+	if err := S.db.QueryRow(`SELECT COUNT(*) FROM users WHERE avatar = ? AND id != ?`, oldAvatar, userID).Scan(&others); err != nil {
+		return err
+	}
+	if others > 0 {
+		return nil
 	}
 
+	if err := os.Remove("." + oldAvatar); err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	return nil
 }
 

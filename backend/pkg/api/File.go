@@ -3,10 +3,13 @@ package backend
 import (
 	tools "SOCIAL-NETWORK/pkg"
 	"bytes"
+	"database/sql"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/twinj/uuid"
@@ -210,7 +213,7 @@ func (S *Server) isMessageFileAccessible(userID int, filePath string) (bool, err
 	err := S.db.QueryRow(`
 		SELECT COUNT(*) FROM messages
 		WHERE image = ? AND (sender_id = ? OR receiver_id = ?)
-	`, filePath, userID, userID).Scan(&count)
+	`, "/"+filePath, userID, userID).Scan(&count)
 	if err != nil {
 		return false, err
 	}
@@ -244,8 +247,11 @@ func (S *Server) isCommentFileAccessible(userID int, filePath string) (bool, err
 		FROM comments c
 		JOIN posts p ON c.post_id = p.id
 		JOIN users u ON c.user_id = u.id
-        WHERE image = ?
-    `, filePath).Scan(&PostID, &privacy, &AuthorPostID, &AuthorCommentID)
+        WHERE c.image = ?
+    `, "/"+filePath).Scan(&PostID, &privacy, &AuthorPostID, &AuthorCommentID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}
@@ -278,21 +284,25 @@ func (S *Server) CheckPostPrivacy(postID, AuthorID, currentUserID int, privacy s
 	case "public":
 		return true, nil
 	case "almost-private":
-		isFollowing, err := S.IsFollowing(currentUserID, "", AuthorID)
-		if err != nil {
-			return false, err
-		}
-		if !isFollowing {
-			return false, nil
-		}
+		return S.IsFollowing(currentUserID, "", AuthorID)
 	case "private":
-		UserAllowed, err := S.UserAllowedToSeePost(currentUserID, postID)
-		if err != nil {
-			return false, err
-		}
-		if AuthorID != currentUserID && !UserAllowed {
-			return false, nil
-		}
+		return S.UserAllowedToSeePost(currentUserID, postID)
 	}
-	return AuthorID == currentUserID, nil
+	return false, nil
+}
+
+// isUploadedFile reports whether url names an image that exists directly in dir,
+// for example "/uploads/Messages/".
+func isUploadedFile(url, dir string) bool {
+	name, found := strings.CutPrefix(url, dir)
+	if !found || name == "" || strings.ContainsAny(name, `/\`) {
+		return false
+	}
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp":
+	default:
+		return false
+	}
+	info, err := os.Stat("." + url)
+	return err == nil && info.Mode().IsRegular()
 }

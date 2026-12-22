@@ -130,19 +130,24 @@ func (S *Server) SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 
 	message.ChatID = chatID
 
+	// accept the uploaded file's path in "content" as well as in "image"
+	if message.Image == "" && (message.Type == "image" || message.Type == "gif") &&
+		strings.HasPrefix(message.Content, "/uploads/Messages/") {
+		message.Image = message.Content
+	}
+
 	valid := S.ValidateMessage(message)
 	if !valid {
 		tools.SendJSONError(w, "Invalid message data", http.StatusBadRequest)
 		return
 	}
 	message.SenderID = currentUserID
-	err = S.SendMessage(message)
+	resiverID := S.GetOtherUserID(currentUserID, chatID)
+	err = S.SendMessage(message, resiverID)
 	if err != nil {
 		tools.SendJSONError(w, "Failed to send message", http.StatusInternalServerError)
 		return
 	}
-
-	resiverID := S.GetOtherUserID(currentUserID, message.ChatID)
 
 	if len(S.GetConnections(resiverID)) > 0 {
 		message.IsOwn = false
@@ -158,9 +163,9 @@ func (S *Server) SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(message)
 }
 
-func (S *Server) SendMessage(message Message) error {
-	query := `INSERT INTO messages (sender_id, id, chat_id, content, type) VALUES (?, ?, ?, ?, ?)`
-	_, err := S.db.Exec(query, message.SenderID, message.ID, message.ChatID, html.EscapeString(message.Content), message.Type)
+func (S *Server) SendMessage(message Message, receiverID int) error {
+	query := `INSERT INTO messages (sender_id, receiver_id, id, chat_id, content, type, image) VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''))`
+	_, err := S.db.Exec(query, message.SenderID, receiverID, message.ID, message.ChatID, html.EscapeString(message.Content), message.Type, message.Image)
 	if err != nil {
 		fmt.Println(err)
 		return err
@@ -200,7 +205,7 @@ func (S *Server) GetMessagesHandler(w http.ResponseWriter, r *http.Request) {
 
 func (S *Server) GetMessages(currentUserID int, chatID int) ([]Message, error) {
 	var messages []Message
-	query := `SELECT id, sender_id, content, type FROM messages WHERE chat_id = ?`
+	query := `SELECT id, sender_id, content, type, COALESCE(image, '') FROM messages WHERE chat_id = ?`
 	rows, err := S.db.Query(query, chatID)
 	if err != nil {
 		fmt.Println("Get Messages Query Error : ", err)
@@ -209,7 +214,7 @@ func (S *Server) GetMessages(currentUserID int, chatID int) ([]Message, error) {
 	defer rows.Close()
 	for rows.Next() {
 		var message Message
-		err = rows.Scan(&message.ID, &message.SenderID, &message.Content, &message.Type)
+		err = rows.Scan(&message.ID, &message.SenderID, &message.Content, &message.Type, &message.Image)
 		if err != nil {
 			fmt.Println("Get Messages Scan Error : ", err)
 			return nil, err
@@ -322,8 +327,8 @@ func (S *Server) GetUsers(currentUserID int) ([]Chat, error) {
 
 func (S *Server) GetMessageContent(messageID string) Message {
 	var message Message
-	query := `SELECT id, content, type FROM messages WHERE id = ?`
-	S.db.QueryRow(query, messageID).Scan(&message.ID, &message.Content, &message.Type)
+	query := `SELECT id, content, type, COALESCE(image, '') FROM messages WHERE id = ?`
+	S.db.QueryRow(query, messageID).Scan(&message.ID, &message.Content, &message.Type, &message.Image)
 	return message
 }
 
@@ -356,6 +361,18 @@ func (S *Server) ValidateMessage(message Message) bool {
 		return false
 	}
 	if message.Type == "text" && len(strings.TrimSpace(message.Content)) == 0 {
+		return false
+	}
+	// only image and gif messages may carry a file, and it must be an uploaded one
+	if message.Image != "" {
+		return (message.Type == "image" || message.Type == "gif") &&
+			isUploadedFile(message.Image, "/uploads/Messages/")
+	}
+	if message.Type == "image" {
+		return false
+	}
+	// a gif without an uploaded file needs a link in the content
+	if message.Type == "gif" && strings.TrimSpace(message.Content) == "" {
 		return false
 	}
 	return true
