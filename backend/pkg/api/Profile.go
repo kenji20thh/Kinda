@@ -119,7 +119,7 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	_, err = S.db.ExecContext(r.Context(), `
         UPDATE users
-        SET first_name = ?, last_name = ?, nickname = ?, email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?
+        SET first_name = ?, last_name = ?, nickname = NULLIF(?, ''), email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?
 		WHERE id = ?
 	`, html.EscapeString(user.FirstName), html.EscapeString(user.LastName), html.EscapeString(user.Nickname), html.EscapeString(user.Email), html.EscapeString(user.DateOfBirth), user.Avatar, html.EscapeString(user.AboutMe), user.IsPrivate, html.EscapeString(user.Url), user.ID,
 	)
