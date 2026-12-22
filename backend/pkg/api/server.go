@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 
 	"github.com/gorilla/websocket"
@@ -21,6 +22,12 @@ type Server struct {
 }
 
 func (S *Server) Run(addr string) {
+	for _, dir := range []string{"Avatars", "Posts", "Messages", "Comments"} {
+		if err := os.MkdirAll("uploads/"+dir, 0o755); err != nil {
+			log.Fatalf("failed to create upload folder: %v", err)
+		}
+	}
+
 	S.db = sqlite.ConnectAndMigrate("pkg/db/migrations/app.db", "pkg/db/migrations/sqlite")
 	defer func(db *sql.DB) {
 		err := db.Close()
