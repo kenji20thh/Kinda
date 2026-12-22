@@ -144,12 +144,12 @@ func (S *Server) SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 
 	resiverID := S.GetOtherUserID(currentUserID, message.ChatID)
 
-	if S.Users[resiverID] != nil {
+	if len(S.GetConnections(resiverID)) > 0 {
 		message.IsOwn = false
 		S.PushMessage("", resiverID, message)
 	}
 
-	if len(S.Users[currentUserID]) > 1 {
+	if len(S.GetConnections(currentUserID)) > 1 {
 		message.IsOwn = true
 		S.PushMessage(SessionID, currentUserID, message)
 	}

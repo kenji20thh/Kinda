@@ -12,11 +12,12 @@ import (
 )
 
 type Server struct {
-	db       *sql.DB
-	mux      *http.ServeMux
-	upgrader websocket.Upgrader
-	Users    map[int][]*Client
-	sync.RWMutex
+	db           *sql.DB
+	mux          *http.ServeMux
+	upgrader     websocket.Upgrader
+	Users        map[int][]*Client
+	sync.RWMutex            // guards Users
+	presence     sync.Mutex // orders online/offline announcements
 }
 
 func (S *Server) Run(addr string) {
