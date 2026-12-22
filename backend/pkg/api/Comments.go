@@ -132,10 +132,10 @@ func (S *Server) GetComments(postID int) ([]Comment, error) {
 			&comment.ID,
 			&comment.Content,
 			&comment.CreatedAt,
+			&comment.Type,
 			&authorName,
 			&authorUsername,
 			&authorAvatar,
-			&comment.Type,
 		); err != nil {
 			return nil, err
 		}
@@ -155,7 +155,7 @@ func (S *Server) GetComments(postID int) ([]Comment, error) {
 func (S *Server) GetCommentByID(commentID int) (Comment, error) {
 	row := S.db.QueryRow(`
 		SELECT 
-			c.id, c.content, c.created_at,
+			c.id, c.content, c.created_at, c.type,
 			u.first_name || ' ' || u.last_name AS name, 
 			u.nickname, u.avatar
 		FROM comments c
@@ -170,6 +170,7 @@ func (S *Server) GetCommentByID(commentID int) (Comment, error) {
 		&comment.ID,
 		&comment.Content,
 		&comment.CreatedAt,
+		&comment.Type,
 		&authorName,
 		&authorUsername,
 		&authorAvatar,
