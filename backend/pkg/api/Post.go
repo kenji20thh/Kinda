@@ -132,29 +132,19 @@ func (S *Server) GetAllPosts(targetedUserID, currentUserID int) ([]Post, error) 
 		var post Post
 		var authorID int
 		var firstName, lastName, nickname, avatar, url sql.NullString
-		var isPrivate, isFollowing bool
+		var isPrivate bool
 		if err := rows.Scan(
 			&post.ID, &post.Content, &post.Image, &post.CreatedAt, &post.Privacy,
 			&authorID, &firstName, &lastName, &nickname, &avatar, &isPrivate, &url, &post.Comments,
 		); err != nil {
 			return nil, err
 		}
-		if post.Privacy == "almost-private" && authorID != currentUserID {
-			isFollowing, err = S.IsFollowing(currentUserID, "", authorID)
-			if err != nil {
-				return nil, err
-			}
-			if !isFollowing {
-				continue
-			}
-		} else if post.Privacy == "private" {
-			UserAllowed, err := S.UserAllowedToSeePost(currentUserID, post.ID)
-			if err != nil {
-				return nil, err
-			}
-			if authorID != currentUserID && !UserAllowed {
-				continue
-			}
+		allowed, err := S.CheckPostPrivacy(post.ID, currentUserID)
+		if err != nil {
+			return nil, err
+		}
+		if !allowed {
+			continue
 		}
 
 		post.Author = Author{

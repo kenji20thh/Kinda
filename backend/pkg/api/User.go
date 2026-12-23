@@ -274,7 +274,7 @@ func (S *Server) ValidateRegisterInput(user User) bool {
 		return false
 	}
 	if !tools.IsValidPassword(user.Password) {
-		fmt.Println("Invalid password:", user.Password)
+		fmt.Println("Invalid password")
 		return false
 	}
 	if !tools.IsValidTextLength(user.FirstName, 3, 15) {

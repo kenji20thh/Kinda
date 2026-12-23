@@ -35,6 +35,12 @@ func (S *Server) ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// email and date of birth are only for the owner of the profile
+	if targetedUserID != currentUser {
+		user.Email = ""
+		user.DateOfBirth = ""
+	}
+
 	posts, err := S.GetAllPosts(targetedUserID, currentUser)
 	if err != nil {
 		fmt.Println(err)

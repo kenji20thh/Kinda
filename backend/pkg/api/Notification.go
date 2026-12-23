@@ -67,7 +67,7 @@ func (S *Server) InsertNotification(notif Notification) error {
 }
 
 func (S *Server) MarkNotificationAsReadHandler(w http.ResponseWriter, r *http.Request) {
-	banned, _ := S.ActionMiddleware(r, http.MethodPut, true, false)
+	banned, currentUserID := S.ActionMiddleware(r, http.MethodPut, true, false)
 	if banned {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -79,30 +79,23 @@ func (S *Server) MarkNotificationAsReadHandler(w http.ResponseWriter, r *http.Re
 		tools.SendJSONError(w, "invalid notification ID", http.StatusBadRequest)
 		return
 	}
-	_, err := S.db.Exec(`
+	res, err := S.db.Exec(`
 		UPDATE notifications
 		SET is_read = 1
-		WHERE id = ?
-	`, notificationID)
-	if err != nil {
-		if err != sql.ErrNoRows {
-			S.ActionMiddleware(r, http.MethodPut, true, true)
-			tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
-			return
-		}
-		fmt.Println("DB error:", err)
-		tools.SendJSONError(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
-
-	_, receiverID, err := S.GetSenderAndReceiverIDs(notificationID)
+		WHERE id = ? AND user_id = ?
+	`, notificationID, currentUserID)
 	if err != nil {
 		fmt.Println("DB error:", err)
 		tools.SendJSONError(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
+	// nothing updated: no such notification, or it belongs to someone else
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 
-	S.PushNotification("-read", receiverID, Notification{})
+	S.PushNotification("-read", currentUserID, Notification{})
 }
 
 func (S *Server) DeleteNotificationHandler(w http.ResponseWriter, r *http.Request) {
@@ -115,9 +108,9 @@ func (S *Server) DeleteNotificationHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	senderID, receiverID, err := S.GetSenderAndReceiverIDs(notificationID)
+	_, receiverID, err := S.GetSenderAndReceiverIDs(notificationID)
 
-	if banned || (receiverID != UserId && senderID == UserId) {
+	if banned || (err == nil && receiverID != UserId) {
 		S.ActionMiddleware(r, http.MethodDelete, true, true)
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return

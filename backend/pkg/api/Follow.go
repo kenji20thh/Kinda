@@ -88,6 +88,16 @@ func (S *Server) AcceptFollowRequestHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	var notificationType string
+	if err := S.db.QueryRow(`SELECT type FROM notifications WHERE id = ?`, notificationID).Scan(&notificationType); err != nil {
+		tools.SendJSONError(w, "failed to read notification", http.StatusInternalServerError)
+		return
+	}
+	if notificationType != "follow_request" {
+		tools.SendJSONError(w, "not a follow request", http.StatusBadRequest)
+		return
+	}
+
 	tx, err := S.db.Begin()
 	if err != nil {
 		tools.SendJSONError(w, "failed to start transaction", http.StatusInternalServerError)
@@ -95,13 +105,18 @@ func (S *Server) AcceptFollowRequestHandler(w http.ResponseWriter, r *http.Reque
 	}
 	defer tx.Rollback()
 
-	_, err = tx.Exec(`
+	res, err := tx.Exec(`
 		DELETE FROM follow_requests 
-		WHERE sender_id = ? AND receiver_id = ?`,
+		WHERE sender_id = ? AND receiver_id = ? AND status = 'pending'`,
 		FollowerID, FollowingID,
 	)
 	if err != nil {
 		tools.SendJSONError(w, "failed to delete follow request", http.StatusInternalServerError)
+		return
+	}
+	// an old notification must not bring back a follow that was never asked for again
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		tools.SendJSONError(w, "no pending follow request", http.StatusBadRequest)
 		return
 	}
 
@@ -309,6 +324,21 @@ func (S *Server) FollowHandler(w http.ResponseWriter, r *http.Request) {
 		fmt.Printf("Unauthorized access: UserId=%d, followerID=%d, followingID=%d\n", UserId, followerID, followingID)
 		S.ActionMiddleware(r, http.MethodPost, true, true)
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	// private profiles can only be followed through a follow request
+	var isPrivate bool
+	if err := S.db.QueryRow(`SELECT is_private FROM users WHERE id = ?`, followingID).Scan(&isPrivate); err != nil {
+		if err == sql.ErrNoRows {
+			tools.SendJSONError(w, "user not found", http.StatusNotFound)
+			return
+		}
+		tools.SendJSONError(w, "failed to follow", http.StatusInternalServerError)
+		return
+	}
+	if isPrivate {
+		tools.SendJSONError(w, "this profile is private, send a follow request", http.StatusForbidden)
 		return
 	}
 
