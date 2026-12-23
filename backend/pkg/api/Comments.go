@@ -41,7 +41,7 @@ func (S *Server) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	authorized, err := S.CheckPostPrivacy(commnet.PostID, 0, currentUserID, "")
+	authorized, err := S.CheckPostPrivacy(commnet.PostID, currentUserID)
 	if err != nil {
 		http.Error(w, "Failed to validate post privacy", http.StatusInternalServerError)
 		return
@@ -88,7 +88,7 @@ func (S *Server) GetCommentsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	authorized, err := S.CheckPostPrivacy((postID), 0, currentUserID, "")
+	authorized, err := S.CheckPostPrivacy(postID, currentUserID)
 	if err != nil {
 		http.Error(w, "Failed to validate post privacy", http.StatusInternalServerError)
 		return
