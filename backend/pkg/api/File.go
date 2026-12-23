@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -159,7 +160,7 @@ func (S *Server) ProtectedFileHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Missing file path", http.StatusBadRequest)
 		return
 	}
-	if strings.Contains(filePath, "..") {
+	if strings.Contains(filePath, "..") || strings.Contains(filePath, `\`) || path.Clean(filePath) != filePath {
 		tools.SendJSONError(w, "Invalid path", http.StatusBadRequest)
 		return
 	}
@@ -221,34 +222,34 @@ func (S *Server) isMessageFileAccessible(userID int, filePath string) (bool, err
 }
 
 func (S *Server) isPostFileAccessible(userID int, filePath string) (bool, error) {
-	var AuthorID, PostID int
-	var privacy string
-	err := S.db.QueryRow(`	
-		SELECT user_id, id, privacy FROM posts
-		WHERE image = ?
-	`, "/"+filePath).Scan(&AuthorID, &PostID, &privacy)
+	if !strings.HasPrefix(filePath, "uploads/Posts/") {
+		return false, nil
+	}
+
+	// post images are stored without the leading slash, accept both forms.
+	// The oldest post owns the image: reusing its path in a newer post grants nothing.
+	var postID int
+	err := S.db.QueryRow(`
+		SELECT id FROM posts
+		WHERE image IN (?, ?)
+		ORDER BY id LIMIT 1
+	`, filePath, "/"+filePath).Scan(&postID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}
 
-	if AuthorID == userID {
-		return true, nil
-	}
-
-	return true, nil
+	return S.CheckPostPrivacy(postID, userID)
 }
 
 func (S *Server) isCommentFileAccessible(userID int, filePath string) (bool, error) {
-	var AuthorPostID, AuthorCommentID, PostID int
-	var privacy string
-	err := S.db.QueryRow(`	
-        SELECT 
-			p.id, p.privacy, p.user_id, c.user_id
-		FROM comments c
-		JOIN posts p ON c.post_id = p.id
-		JOIN users u ON c.user_id = u.id
-        WHERE c.image = ?
-    `, "/"+filePath).Scan(&PostID, &privacy, &AuthorPostID, &AuthorCommentID)
+	var PostID, AuthorCommentID int
+	err := S.db.QueryRow(`
+		SELECT post_id, user_id FROM comments
+		WHERE image = ?
+	`, "/"+filePath).Scan(&PostID, &AuthorCommentID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
@@ -258,33 +259,47 @@ func (S *Server) isCommentFileAccessible(userID int, filePath string) (bool, err
 	if AuthorCommentID == userID {
 		return true, nil
 	}
-	return S.CheckPostPrivacy(PostID, AuthorPostID, userID, privacy)
+	return S.CheckPostPrivacy(PostID, userID)
 }
 
-func (S *Server) CheckPostPrivacy(postID, AuthorID, currentUserID int, privacy string) (bool, error) {
-	if AuthorID == 0 {
-		err := S.db.QueryRow(`SELECT user_id FROM posts WHERE id = ?`, postID).Scan(&AuthorID)
-		if err != nil {
-			return false, err
-		}
+// CheckPostPrivacy reports whether a user may see a post, and so its image and comments.
+func (S *Server) CheckPostPrivacy(postID, currentUserID int) (bool, error) {
+	var authorID int
+	var privacy string
+	var groupID sql.NullInt64
+	var privateProfile bool
+	err := S.db.QueryRow(`
+		SELECT p.user_id, p.privacy, p.group_id, u.is_private
+		FROM posts p
+		JOIN users u ON u.id = p.user_id
+		WHERE p.id = ?
+	`, postID).Scan(&authorID, &privacy, &groupID, &privateProfile)
+	if err != nil {
+		return false, err
 	}
 
-	if AuthorID == currentUserID {
+	// group posts are for members only, whatever their privacy column says
+	if groupID.Valid {
+		var isMember bool
+		err := S.db.QueryRow(`SELECT EXISTS(SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?)`, groupID.Int64, currentUserID).Scan(&isMember)
+		return isMember, err
+	}
+
+	if authorID == currentUserID {
 		return true, nil
 	}
 
-	if privacy == "" {
-		err := S.db.QueryRow(`SELECT privacy FROM posts WHERE id = ?`, postID).Scan(&privacy)
-		if err != nil {
+	// a private profile shows nothing to non-followers
+	if privateProfile || privacy == "almost-private" {
+		isFollowing, err := S.IsFollowing(currentUserID, "", authorID)
+		if err != nil || !isFollowing {
 			return false, err
 		}
 	}
 
 	switch privacy {
-	case "public":
+	case "public", "almost-private":
 		return true, nil
-	case "almost-private":
-		return S.IsFollowing(currentUserID, "", AuthorID)
 	case "private":
 		return S.UserAllowedToSeePost(currentUserID, postID)
 	}
