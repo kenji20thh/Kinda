@@ -1,7 +1,7 @@
 "use client";
 import type React from "react";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -57,14 +57,13 @@ interface ProfileSettingsProps {
   onSave: (updatedData: UserData) => void;
 }
 
-let avatarUrl = "";
-
-let avatarFile: File;
-
 export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState<UserData>(userData);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  // the file picked by the user; kept per component instance, not at module level
+  const avatarFileRef = useRef<File | null>(null);
   const router = useRouter();
 
   /**
@@ -94,8 +93,9 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
         ...prev,
         avatar: previewUrl,
       }));
-      // TODO: Implement actual file upload to server
-      avatarFile = file;
+      // uploaded to the server when the user presses Save
+      avatarFileRef.current = file;
+      setError("");
     }
   };
 
@@ -104,31 +104,33 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
    */
   const handleSave = async () => {
     setIsLoading(true);
-    const avatarForm = new FormData();
-    avatarForm.append("avatar", avatarFile);
-    if (avatarFile) {
-      // TODO: Implement actual file upload to server and get the URL
-      await fetch("api/upload-avatar", {
-        method: "POST",
-        body: avatarForm,
-        credentials: "include",
-      })
-        .then(async (res) => {
-          if (!res.ok) {
-            const text = await res.text();
-            throw new Error(text || "Upload failed");
-          }
-          return res.json();
-        })
-        .then((data) => {
-          avatarUrl = data.avatarUrl;
-        })
-        .catch((err) => {
-          console.error(err);
+    setError("");
+    let newAvatarUrl = "";
+    const file = avatarFileRef.current;
+    if (file) {
+      const avatarForm = new FormData();
+      avatarForm.append("file", file);
+      avatarForm.append("type", "avatar");
+      try {
+        const uploadRes = await fetch(`${siteConfig.domain}/api/upload-file`, {
+          method: "POST",
+          body: avatarForm,
+          credentials: "include",
         });
+        if (!uploadRes.ok) {
+          throw new Error((await uploadRes.text()) || "Upload failed");
+        }
+        const uploadData = await uploadRes.json();
+        newAvatarUrl = uploadData.avatarUrl;
+      } catch (err) {
+        console.error("Avatar upload failed:", err);
+        setError("Could not upload the avatar. Use a JPG, PNG, GIF or WebP image under 5 MB.");
+        setIsLoading(false);
+        return; // do not save the profile with a broken avatar
+      }
     }
 
-    formData.avatar = avatarUrl || userData.avatar;
+    formData.avatar = newAvatarUrl || userData.avatar;
     formData.nickname = formData.nickname || userData.nickname;
     formData.aboutMe = formData.aboutMe || userData.aboutMe;
     formData.dateOfBirth = formData.dateOfBirth || userData.dateOfBirth;
@@ -165,11 +167,13 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
         const text = data?.message || (await res.text());
         throw new Error(text || "Failed to update profile");
       }
+      avatarFileRef.current = null;
       onSave(data.user);
       setIsOpen(false);
       router.push(`/profile/${data.user.url}`);
     } catch (error) {
       console.error("Error saving profile:", error);
+      setError("Could not save your profile. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -179,6 +183,8 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
    * Reset form to original data when dialog closes
    */
   const handleCancel = () => {
+    avatarFileRef.current = null;
+    setError("");
     setFormData(userData);
     setIsOpen(false);
   };
@@ -205,6 +211,9 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
           </DialogHeader>
 
           <div className="space-y-6 p-6">
+            {error && (
+              <p className="text-sm text-destructive text-center">{error}</p>
+            )}
             {/* Avatar Upload Section */}
             <div className="flex flex-col items-center space-y-4">
               <div className="relative group">
