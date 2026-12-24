@@ -65,14 +65,16 @@ interface HomeFeedProps {
 
 function HomeFeed({ onNewPost }: HomeFeedProps) {
   const router = useRouter();
-  // Get notification count for sidebar
   const notificationCount = useNotificationCount();
+
   const [postsState, setPostsState] = useState<Post[]>([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [showComments, setShowComments] = useState<{ [key: string]: boolean }>(
-    {}
-  );
-  const [newComment, setNewComment] = useState<{ [key: string]: string }>({});
+  const [showComments, setShowComments] = useState<{
+    [key: string]: boolean;
+  }>({});
+  const [newComment, setNewComment] = useState<{
+    [key: string]: string;
+  }>({});
   const [replyingTo, setReplyingTo] = useState<{
     [key: string]: string | null;
   }>({});
@@ -104,6 +106,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
         const res = await fetch(`${siteConfig.domain}/api/get-posts`, {
           credentials: "include",
         });
+
         const data = await res.json();
         setPostsState(data.posts || []);
       } catch (err) {
@@ -121,7 +124,9 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
           ? {
               ...post,
               isLiked: !post.isLiked,
-              likes: !post.isLiked ? post.likes + 1 : Math.max(0, post.likes - 1),
+              likes: !post.isLiked
+                ? post.likes + 1
+                : Math.max(0, post.likes - 1),
             }
           : post
       )
@@ -133,15 +138,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
       ...prev,
       [postId]: (prev[postId] || "") + emoji,
     }));
-    // Don't close emoji picker - let user add multiple emojis
   };
 
   const handleGifSelect = (gifUrl: string, postId: string) => {
-    // For comments, we'll treat GIFs as image content that gets submitted
     setNewComment((prev) => ({
       ...prev,
       [postId]: (prev[postId] || "") + `![GIF](${gifUrl})`,
     }));
+
     setShowGifPicker((prev) => ({
       ...prev,
       [postId]: false,
@@ -157,8 +161,11 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
           credentials: "include",
         }
       );
+
       if (!res.ok) throw new Error("Failed to fetch comments");
+
       const data = await res.json();
+
       setPostsState((prevPosts) =>
         prevPosts.map((post) =>
           post.id === postId
@@ -172,6 +179,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
     } catch (err) {
       console.error("Failed to fetch comments", err);
     }
+
     setShowComments((prev) => ({
       ...prev,
       [postId]: !prev[postId],
@@ -183,12 +191,15 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
     parentCommentId?: string
   ) => {
     const commentText = newComment[postId];
+
     if (!commentText?.trim()) return;
 
     try {
       const res = await fetch(`${siteConfig.domain}/api/create-comment`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         credentials: "include",
         body: JSON.stringify({
           content: commentText,
@@ -204,15 +215,15 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
       }
 
       let data: any;
+
       try {
         data = await res.json();
       } catch {
         throw new Error("Failed to parse server response");
       }
 
-      console.log(" New comment: ", data);
+      console.log("New comment:", data);
 
-      // Update the post with new comment
       setPostsState((prevPosts) =>
         prevPosts.map((post) =>
           post.id === postId
@@ -228,6 +239,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                             replies: [...(comment.replies || []), data],
                           };
                         }
+
                         return comment;
                       })
                     : [...post.commentsList, data]
@@ -237,13 +249,11 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
         )
       );
 
-      // Clear input
       setNewComment((prev) => ({
         ...prev,
         [postId]: "",
       }));
 
-      // clear reply
       setReplyingTo((prev) => ({
         ...prev,
         [postId]: null,
@@ -257,22 +267,35 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
     setPostsState((prevPosts) =>
       prevPosts.map((post) => {
         if (post.id !== postId || !post.commentsList) return post;
+
         const toggleInList = (list: Comment[]): Comment[] =>
-          list.map((c) => {
-            if (c.id === commentId) {
-              const newIsLiked = !c.isLiked;
+          list.map((comment) => {
+            if (comment.id === commentId) {
+              const newIsLiked = !comment.isLiked;
+
               return {
-                ...c,
+                ...comment,
                 isLiked: newIsLiked,
-                likes: newIsLiked ? (c.likes || 0) + 1 : Math.max(0, (c.likes || 0) - 1),
-              } as Comment;
+                likes: newIsLiked
+                  ? (comment.likes || 0) + 1
+                  : Math.max(0, (comment.likes || 0) - 1),
+              };
             }
-            if (c.replies && c.replies.length) {
-              return { ...c, replies: toggleInList(c.replies) } as Comment;
+
+            if (comment.replies && comment.replies.length) {
+              return {
+                ...comment,
+                replies: toggleInList(comment.replies),
+              };
             }
-            return c;
+
+            return comment;
           });
-        return { ...post, commentsList: toggleInList(post.commentsList) };
+
+        return {
+          ...post,
+          commentsList: toggleInList(post.commentsList),
+        };
       })
     );
   };
@@ -290,12 +313,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
           likes: isLiked ? comment.likes + 1 : comment.likes - 1,
         };
       }
+
       if (comment.replies) {
         return {
           ...comment,
           replies: updateCommentLikes(comment.replies, commentId, isLiked),
         };
       }
+
       return comment;
     });
   };
@@ -316,13 +341,17 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
-  const renderComment = (comment: Comment, postId: string, isReply = false) => {
+  const renderComment = (
+    comment: Comment,
+    postId: string,
+    isReply = false
+  ) => {
     return (
       <div
         key={comment.id}
         className={`${
           isReply ? "ml-8 mt-2" : "mt-4"
-        } border-l-2 border-muted pl-4`}
+        } border-l-2 border-white/10 pl-4`}
       >
         <div className="flex items-start gap-3">
           <Avatar className="h-8 w-8">
@@ -330,24 +359,29 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
               src={`${siteConfig.domain}/${comment.author.avatar}`}
               alt={comment.author.name}
             />
-            <AvatarFallback className="bg-muted text-foreground text-xs">
+
+            <AvatarFallback className="bg-[#191a17] text-xs text-[#f3f0e8]">
               {comment.author.name
                 .split(" ")
                 .map((n) => n[0])
                 .join("")}
             </AvatarFallback>
           </Avatar>
+
           <div className="flex-1">
-            <div className="bg-muted rounded-lg p-3">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-medium text-sm text-foreground">
+            <div className="rounded-xl border border-white/[0.06] bg-[#191a17] p-3">
+              <div className="mb-1 flex items-center gap-2">
+                <span className="text-sm font-medium text-[#f3f0e8]">
                   {comment.author.name}
                 </span>
-                <span className="text-xs text-muted-foreground">
+
+                <span className="text-xs text-[#85877e]">
                   {new Date(comment.createdAt).toLocaleString()}
                 </span>
               </div>
-              <p className="text-sm text-foreground">{comment.content}</p>
+
+              <p className="text-sm text-[#f3f0e8]">{comment.content}</p>
+
               {comment.image && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -357,33 +391,38 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                 />
               )}
             </div>
-            <div className="flex items-center gap-4 mt-2">
+
+            <div className="mt-2 flex items-center gap-4">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => handleCommentLike(comment.id, postId)}
-                className={`flex items-center gap-1 h-6 px-2 ${
-                  comment.isLiked ? "text-red-500" : "text-muted-foreground"
+                className={`flex h-6 items-center gap-1 px-2 ${
+                  comment.isLiked ? "text-red-500" : "text-[#85877e]"
                 }`}
               >
                 <Heart
-                  className={`h-3 w-3 ${comment.isLiked ? "fill-current" : ""}`}
+                  className={`h-3 w-3 ${
+                    comment.isLiked ? "fill-current" : ""
+                  }`}
                 />
+
                 <span className="text-xs">{comment.likes}</span>
               </Button>
+
               {!isReply && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => handleReply(postId, comment.id)}
-                  className="flex items-center gap-1 h-6 px-2 text-muted-foreground"
+                  className="flex h-6 items-center gap-1 px-2 text-[#85877e]"
                 >
                   <MessageCircle className="h-3 w-3" />
                   <span className="text-xs">Reply</span>
                 </Button>
               )}
             </div>
-            {/* Render replies */}
+
             {comment.replies &&
               comment.replies.map((reply) =>
                 renderComment(reply, postId, true)
@@ -396,12 +435,16 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
   function showPostImage(imagePath: string) {
     if (!imagePath) return "";
-    const cleanPath = imagePath.startsWith("/") ? imagePath.slice(1) : imagePath;
+
+    const cleanPath = imagePath.startsWith("/")
+      ? imagePath.slice(1)
+      : imagePath;
+
     return `${siteConfig.domain}/api/file?filetype=post&path=${cleanPath}`;
-  }   
+  }
+
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar Navigation */}
+    <div className="flex min-h-screen bg-[#10110f] text-[#f3f0e8]">
       <SidebarNavigation
         activeItem="home"
         onNewPost={handleNewPost}
@@ -411,16 +454,29 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
       />
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-72 min-w-0 flex justify-center">
-        <div className="w-full max-w-2xl px-4 pb-20 lg:pb-8">
-          {/* Header */}
-          <div className="sticky top-0 z-20 pt-6 pb-4 backdrop-blur-xl bg-background/50 border-b border-border/40 mb-6 -mx-4 px-4 flex items-center justify-between">
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent lg:ml-0 ml-12">
-              Home Feed
-            </h2>
-            <div className="flex gap-2">
-              {/* Placeholder for filters or other header actions */}
+      <main className="flex min-w-0 flex-1 justify-center lg:ml-72">
+        <div className="w-full max-w-[680px] px-4 pb-20 lg:pb-8">
+          {/* Kinda Header */}
+          <div className="sticky top-0 z-20 -mx-4 mb-6 flex items-center justify-between border-b border-white/[0.07] bg-[#10110f]/90 px-4 pb-4 pt-5 backdrop-blur-xl">
+            <div className="ml-12 flex items-center gap-3 lg:ml-0">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c7f36b] text-sm font-black tracking-tight text-[#10110f]">
+                K
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-[#f3f0e8]">
+                  Kinda
+                </h2>
+
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#85877e]">
+                  Your circle, your space
+                </p>
+              </div>
             </div>
+
+            <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-[#85877e]">
+              Home
+            </span>
           </div>
 
           {/* Posts Feed */}
@@ -428,14 +484,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
             {postsState.map((post) => (
               <Card
                 key={post.id}
-                className="glass-card border-0 overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary/5"
+                className="overflow-hidden rounded-2xl border border-white/10 bg-[#191a17] shadow-[0_12px_40px_rgba(0,0,0,0.18)] transition-all duration-300 hover:shadow-lg hover:shadow-[#c7f36b]/5"
               >
                 <CardContent className="p-0">
                   {/* Post Header */}
-                  <div className="p-5 flex items-start justify-between">
+                  <div className="flex items-start justify-between p-5">
                     <div className="flex items-center gap-4">
                       <Avatar
-                        className="h-12 w-12 ring-2 ring-primary/20 transition-transform hover:scale-105 cursor-pointer"
+                        className="h-12 w-12 cursor-pointer ring-2 ring-[#c7f36b]/20 transition-transform hover:scale-105"
                         onClick={() =>
                           router.push(
                             `/profile/${
@@ -446,35 +502,39 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       >
                         <AvatarImage
                           src={
-                            `${siteConfig.domain}${post.author.avatar}` ||
-                            `${siteConfig.domain}/uploads/default.jpg`
+                            post.author.avatar
+                              ? `${siteConfig.domain}${post.author.avatar}`
+                              : `${siteConfig.domain}/uploads/default.jpg`
                           }
                           alt={post.author.name}
                         />
-                        <AvatarFallback className="bg-primary/10 text-primary font-bold">
+
+                        <AvatarFallback className="bg-[#c7f36b]/10 font-bold text-[#c7f36b]">
                           {post.author.name
                             .split(" ")
                             .map((n) => n[0])
                             .join("")}
                         </AvatarFallback>
                       </Avatar>
+
                       <div>
                         <div className="flex items-center gap-2">
                           <h3
-                            className="font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
+                            className="cursor-pointer font-bold text-[#f3f0e8] transition-colors hover:text-[#c7f36b]"
                             onClick={() =>
                               router.push(
                                 `/profile/${
-                                  (post as any).author?.url || post.author.username
+                                  (post as any).author?.url ||
+                                  post.author.username
                                 }`
                               )
                             }
                           >
                             {post.author.name}
                           </h3>
-                          {/* Optional: Add verified badge here */}
                         </div>
-                        <p className="text-xs text-muted-foreground font-medium">
+
+                        <p className="text-xs font-medium text-[#85877e]">
                           @{post.author.username} •{" "}
                           {new Date(post.createdAt).toLocaleString(undefined, {
                             dateStyle: "medium",
@@ -483,10 +543,11 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         </p>
                       </div>
                     </div>
+
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground hover:text-foreground rounded-full"
+                      className="rounded-full text-[#85877e] hover:text-[#f3f0e8]"
                     >
                       <MoreHorizontal className="h-5 w-5" />
                     </Button>
@@ -494,34 +555,35 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                   {/* Post Content */}
                   <div className="px-5 pb-3">
-                    <p className="text-foreground/90 leading-relaxed text-[15px] whitespace-pre-wrap">
+                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#e4e1d8]">
                       {post.content}
                     </p>
                   </div>
 
+                  {/* Post Image */}
                   {post.image && (
                     <div className="mt-2 w-full bg-black/5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={showPostImage(post.image)}
                         alt="Post content"
-                        className="w-full h-auto max-h-[600px] object-contain"
+                        className="h-auto max-h-[600px] w-full object-contain"
                         loading="lazy"
                       />
                     </div>
                   )}
 
                   {/* Post Actions */}
-                  <div className="px-5 py-3 flex items-center justify-between border-t border-border/40 bg-white/5">
+                  <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.02] px-5 py-3">
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => handleLike(post.id)}
-                        className={`flex items-center gap-2 rounded-full px-4 hover:bg-red-500/10 transition-colors ${
+                        className={`flex items-center gap-2 rounded-full px-4 transition-colors hover:bg-red-500/10 ${
                           post.isLiked
                             ? "text-red-500"
-                            : "text-muted-foreground hover:text-red-500"
+                            : "text-[#85877e] hover:text-red-500"
                         }`}
                       >
                         <Heart
@@ -529,6 +591,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                             post.isLiked ? "fill-current" : ""
                           }`}
                         />
+
                         <span className="font-medium">{post.likes}</span>
                       </Button>
 
@@ -536,7 +599,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleComments(post.id)}
-                        className="flex items-center gap-2 rounded-full px-4 text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10 transition-colors"
+                        className="flex items-center gap-2 rounded-full px-4 text-[#85877e] transition-colors hover:bg-blue-400/10 hover:text-blue-400"
                       >
                         <MessageCircle className="h-5 w-5" />
                         <span className="font-medium">{post.comments}</span>
@@ -545,7 +608,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="flex items-center gap-2 rounded-full px-4 text-muted-foreground hover:text-green-400 hover:bg-green-400/10 transition-colors"
+                        className="flex items-center gap-2 rounded-full px-4 text-[#85877e] transition-colors hover:bg-green-400/10 hover:text-green-400"
                       >
                         <Share className="h-5 w-5" />
                         <span className="font-medium">{post.shares}</span>
@@ -555,18 +618,20 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                   {/* Comments Section */}
                   {showComments[post.id] && (
-                    <div className="bg-muted/30 border-t border-border/40 p-5 animate-in slide-in-from-top-2 duration-200">
+                    <div className="animate-in slide-in-from-top-2 border-t border-white/[0.07] bg-[#141512] p-5 duration-200">
                       {/* Comment Input */}
-                      <div className="flex items-start gap-3 mb-6">
-                        <Avatar className="h-9 w-9 mt-1">
+                      <div className="mb-6 flex items-start gap-3">
+                        <Avatar className="mt-1 h-9 w-9">
                           <AvatarImage
-                            src={`${siteConfig.domain}/${post.author.avatar}`} // Ideally current user avatar
+                            src={`${siteConfig.domain}/${post.author.avatar}`}
                             alt="You"
                           />
-                          <AvatarFallback className="bg-primary/10 text-primary text-xs">
+
+                          <AvatarFallback className="bg-[#c7f36b]/10 text-xs text-[#c7f36b]">
                             You
                           </AvatarFallback>
                         </Avatar>
+
                         <div className="flex-1 space-y-2">
                           <div className="relative">
                             <Input
@@ -590,8 +655,9 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                   );
                                 }
                               }}
-                              className="pr-24 bg-background/50 border-border/60 focus-visible:ring-primary/30 min-h-[44px]"
+                              className="min-h-[44px] border-white/10 bg-[#10110f]/90 pr-24 focus-visible:ring-[#c7f36b]/30"
                             />
+
                             <div className="absolute right-1 top-1 flex items-center gap-1">
                               <Button
                                 size="sm"
@@ -601,15 +667,17 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                     ...prev,
                                     [post.id]: !prev[post.id],
                                   }));
+
                                   setShowGifPicker((prev) => ({
                                     ...prev,
                                     [post.id]: false,
                                   }));
                                 }}
-                                className="h-8 w-8 p-0 text-muted-foreground hover:text-primary rounded-full"
+                                className="h-8 w-8 rounded-full p-0 text-[#85877e] hover:text-[#c7f36b]"
                               >
                                 <Smile className="h-4 w-4" />
                               </Button>
+
                               <Button
                                 size="sm"
                                 variant="ghost"
@@ -618,12 +686,13 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                     ...prev,
                                     [post.id]: !prev[post.id],
                                   }));
+
                                   setShowEmojiPicker((prev) => ({
                                     ...prev,
                                     [post.id]: false,
                                   }));
                                 }}
-                                className="h-8 w-8 p-0 text-muted-foreground hover:text-primary rounded-full"
+                                className="h-8 w-8 rounded-full p-0 text-[#85877e] hover:text-[#c7f36b]"
                               >
                                 <ImagePlay className="h-4 w-4" />
                               </Button>
@@ -640,19 +709,19 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                 )
                               }
                               disabled={!newComment[post.id]?.trim()}
-                              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-4 h-8 text-xs font-medium"
+                              className="h-8 rounded-full bg-[#c7f36b] px-4 text-xs font-medium text-[#10110f] hover:bg-[#d5ff7c]"
                             >
-                              <Send className="h-3 w-3 mr-2" />
+                              <Send className="mr-2 h-3 w-3" />
                               {replyingTo[post.id] ? "Reply" : "Comment"}
                             </Button>
                           </div>
                         </div>
                       </div>
 
-                      {/* Emoji & GIF Pickers for this post */}
+                      {/* Emoji Picker */}
                       {showEmojiPicker[post.id] && (
-                        <div className="mb-4 relative z-10">
-                          <div className="absolute top-0 left-0 shadow-2xl rounded-xl overflow-hidden">
+                        <div className="relative z-10 mb-4">
+                          <div className="absolute left-0 top-0 overflow-hidden rounded-xl shadow-2xl">
                             <EmojiPicker
                               onEmojiClick={(e) =>
                                 handleEmojiSelect(e.emoji, post.id)
@@ -664,9 +733,11 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                           </div>
                         </div>
                       )}
+
+                      {/* GIF Picker */}
                       {showGifPicker[post.id] && (
-                        <div className="mb-4 relative z-10">
-                          <div className="absolute top-0 left-0 shadow-2xl rounded-xl overflow-hidden bg-card">
+                        <div className="relative z-10 mb-4">
+                          <div className="absolute left-0 top-0 overflow-hidden rounded-xl bg-[#191a17] shadow-2xl">
                             <GifPicker
                               onGifClick={(g) =>
                                 handleGifSelect(g.url, post.id)
@@ -679,12 +750,13 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         </div>
                       )}
 
-                      {/* Cancel Reply Button */}
+                      {/* Cancel Reply */}
                       {replyingTo[post.id] && (
-                        <div className="mb-3 flex items-center justify-between bg-primary/5 p-2 rounded-lg border border-primary/10">
-                          <span className="text-xs text-primary font-medium">
+                        <div className="mb-3 flex items-center justify-between rounded-lg border border-[#c7f36b]/15 bg-[#c7f36b]/[0.06] p-2">
+                          <span className="text-xs font-medium text-[#c7f36b]">
                             Replying to comment...
                           </span>
+
                           <Button
                             variant="ghost"
                             size="sm"
@@ -694,7 +766,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                 [post.id]: null,
                               }))
                             }
-                            className="h-6 text-xs text-muted-foreground hover:text-destructive"
+                            className="h-6 text-xs text-[#85877e] hover:text-red-400"
                           >
                             Cancel
                           </Button>
@@ -702,16 +774,18 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       )}
 
                       {/* Comments List */}
-                      <div className="space-y-4 mt-6">
+                      <div className="mt-6 space-y-4">
                         {post.commentsList &&
                           post.commentsList.map((comment) =>
                             renderComment(comment, post.id)
                           )}
+
                         {(!post.commentsList ||
                           post.commentsList.length === 0) && (
-                          <div className="text-center py-8 bg-muted/30 rounded-xl border border-dashed border-border/50">
-                            <MessageCircle className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-                            <p className="text-sm text-muted-foreground">
+                          <div className="rounded-xl border border-dashed border-white/10 bg-[#141512] py-8 text-center">
+                            <MessageCircle className="mx-auto mb-2 h-8 w-8 text-[#85877e]/50" />
+
+                            <p className="text-sm text-[#85877e]">
                               No comments yet. Be the first to share your
                               thoughts!
                             </p>
@@ -725,76 +799,88 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
             ))}
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* Right Sidebar (Trending/Suggestions) - Hidden on mobile/tablet */}
-      <div className="hidden xl:block w-80 p-6 fixed right-0 top-0 h-screen overflow-y-auto border-l border-border/40 bg-background/20 backdrop-blur-sm">
-        <div className="space-y-6 mt-4">
+      {/* Right Sidebar */}
+      <aside className="fixed right-0 top-0 hidden h-screen w-80 overflow-y-auto border-l border-white/[0.07] bg-[#10110f]/80 p-6 backdrop-blur-sm xl:block">
+        <div className="mt-4 space-y-6">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85877e]" />
+
             <Input
               placeholder="Search..."
-              className="pl-9 bg-muted/50 border-border/50 rounded-full focus-visible:ring-primary/30"
+              className="rounded-full border-white/10 bg-[#191a17] pl-9 focus-visible:ring-[#c7f36b]/30"
             />
           </div>
 
           {/* Trending Topics */}
-          <div className="glass-card p-5 rounded-2xl border border-border/50">
-            <h3 className="font-bold text-lg mb-4 text-foreground">
+          <div className="rounded-2xl border border-white/10 bg-[#191a17] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
+            <h3 className="mb-4 text-lg font-bold text-[#f3f0e8]">
               Trending for you
             </h3>
+
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex justify-between items-start group cursor-pointer"
+                  className="group flex cursor-pointer items-start justify-between"
                 >
                   <div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-[#85877e]">
                       Trending in Tech
                     </p>
-                    <p className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+
+                    <p className="text-sm font-semibold text-[#f3f0e8] transition-colors group-hover:text-[#c7f36b]">
                       #WebDevelopment
                     </p>
-                    <p className="text-xs text-muted-foreground">52.4K posts</p>
+
+                    <p className="text-xs text-[#85877e]">52.4K posts</p>
                   </div>
-                  <MoreHorizontal className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                  <MoreHorizontal className="h-4 w-4 text-[#85877e] opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
               ))}
             </div>
+
             <Button
               variant="ghost"
-              className="w-full mt-4 text-primary text-sm hover:bg-primary/10"
+              className="mt-4 w-full text-sm text-[#c7f36b] hover:bg-[#c7f36b]/10"
             >
               Show more
             </Button>
           </div>
 
-          {/* Who to follow */}
-          <div className="glass-card p-5 rounded-2xl border border-border/50">
-            <h3 className="font-bold text-lg mb-4 text-foreground">
+          {/* Who to Follow */}
+          <div className="rounded-2xl border border-white/10 bg-[#191a17] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
+            <h3 className="mb-4 text-lg font-bold text-[#f3f0e8]">
               Who to follow
             </h3>
+
             <div className="space-y-4">
               {[1, 2].map((i) => (
                 <div key={i} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarFallback className="bg-secondary text-secondary-foreground">
+                      <AvatarFallback className="bg-[#24251f] text-[#e4e1d8]">
                         U{i}
                       </AvatarFallback>
                     </Avatar>
+
                     <div className="overflow-hidden">
-                      <p className="font-semibold text-sm truncate">User {i}</p>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="truncate text-sm font-semibold">
+                        User {i}
+                      </p>
+
+                      <p className="truncate text-xs text-[#85877e]">
                         @user{i}
                       </p>
                     </div>
                   </div>
+
                   <Button
                     size="sm"
-                    className="bg-white text-black hover:bg-white/90 rounded-full h-8 px-4 text-xs font-bold"
+                    className="h-8 rounded-full bg-[#c7f36b] px-4 text-xs font-bold text-[#10110f] hover:bg-[#d5ff7c]"
                   >
                     Follow
                   </Button>
@@ -803,11 +889,11 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
             </div>
           </div>
 
-          <div className="text-xs text-muted-foreground px-2">
-            <p>© 2025 Social Network. All rights reserved.</p>
+          <div className="px-2 text-xs text-[#85877e]">
+            <p>© 2026 Kinda. Made for your circle.</p>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }
