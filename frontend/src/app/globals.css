@@ -4,85 +4,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Light Mode - Soft & Airy */
-  --background: oklch(0.98 0.01 290);
-  --foreground: oklch(0.20 0.03 285);
-  
-  --card: oklch(1 0 0 / 0.7);
-  --card-foreground: oklch(0.20 0.03 285);
-  
-  --popover: oklch(1 0 0 / 0.9);
-  --popover-foreground: oklch(0.20 0.03 285);
-  
-  --primary: oklch(0.55 0.25 290); /* Vibrant Purple */
-  --primary-foreground: oklch(1 0 0);
-  
-  --secondary: oklch(0.95 0.03 290);
-  --secondary-foreground: oklch(0.35 0.10 290);
-  
-  --muted: oklch(0.96 0.01 290);
-  --muted-foreground: oklch(0.55 0.05 290);
-  
-  --accent: oklch(0.94 0.04 290);
-  --accent-foreground: oklch(0.35 0.10 290);
-  
-  --destructive: oklch(0.60 0.20 20);
-  --destructive-foreground: oklch(1 0 0);
-  
-  --border: oklch(0.90 0.02 290);
-  --input: oklch(0.95 0.02 290);
-  --ring: oklch(0.55 0.25 290 / 0.5);
-  
+  /* Kinda theme: cream, ink and lime (same as the auth screen) */
+  --background: #f4f3ed;
+  --foreground: #171813;
+  --card: #fffefa;
+  --card-foreground: #171813;
+  --popover: #fffefa;
+  --popover-foreground: #171813;
+  --primary: #171813;
+  --primary-foreground: #f8f8f3;
+  --secondary: #f0f0e9;
+  --secondary-foreground: #171813;
+  --muted: #f0f0e9;
+  --muted-foreground: #6f7166;
+  --accent: #eef7d6;
+  --accent-foreground: #171813;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5dc;
+  --input: #e5e5dc;
+  --ring: #a8cf58;
   --radius: 1rem;
-  
-  --sidebar: oklch(0.98 0.01 290 / 0.8);
-  --sidebar-foreground: oklch(0.30 0.05 285);
-  --sidebar-primary: oklch(0.55 0.25 290);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.94 0.04 290);
-  --sidebar-accent-foreground: oklch(0.30 0.05 285);
-  --sidebar-border: oklch(0.90 0.02 290);
-  --sidebar-ring: oklch(0.55 0.25 290);
-}
-
-.dark {
-  /* Dark Mode - Deep Cosmic */
-  --background: oklch(0.10 0.05 285); /* Deep Void Purple */
-  --foreground: oklch(0.98 0.01 290);
-  
-  --card: oklch(0.15 0.06 285 / 0.6); /* Glassy Dark */
-  --card-foreground: oklch(0.98 0.01 290);
-  
-  --popover: oklch(0.15 0.06 285 / 0.9);
-  --popover-foreground: oklch(0.98 0.01 290);
-  
-  --primary: oklch(0.65 0.25 290); /* Neon Purple */
-  --primary-foreground: oklch(1 0 0);
-  
-  --secondary: oklch(0.25 0.10 285);
-  --secondary-foreground: oklch(0.98 0.01 290);
-  
-  --muted: oklch(0.20 0.06 285);
-  --muted-foreground: oklch(0.70 0.05 290);
-  
-  --accent: oklch(0.25 0.10 285);
-  --accent-foreground: oklch(0.98 0.01 290);
-  
-  --destructive: oklch(0.60 0.20 20);
-  --destructive-foreground: oklch(1 0 0);
-  
-  --border: oklch(0.30 0.08 285 / 0.4);
-  --input: oklch(0.20 0.06 285 / 0.5);
-  --ring: oklch(0.65 0.25 290 / 0.5);
-  
-  --sidebar: oklch(0.12 0.05 285 / 0.7);
-  --sidebar-foreground: oklch(0.90 0.02 290);
-  --sidebar-primary: oklch(0.65 0.25 290);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.25 0.10 285);
-  --sidebar-accent-foreground: oklch(0.98 0.01 290);
-  --sidebar-border: oklch(0.30 0.08 285 / 0.3);
-  --sidebar-ring: oklch(0.65 0.25 290);
+  --sidebar: #171813;
+  --sidebar-foreground: #f4f3ed;
+  --sidebar-primary: #c8f169;
+  --sidebar-primary-foreground: #171813;
+  --sidebar-accent: #2a2c22;
+  --sidebar-accent-foreground: #f4f3ed;
+  --sidebar-border: #2a2c22;
+  --sidebar-ring: #c8f169;
 }
 
 
@@ -140,28 +90,22 @@
 }
 
 @layer utilities {
-  /* Enhanced Glassmorphism */
+  /* Page and surfaces */
   .glass-page {
-    background-image:
-      radial-gradient(circle at 15% 50%, oklch(0.65 0.25 290 / 0.15), transparent 25%),
-      radial-gradient(circle at 85% 30%, oklch(0.55 0.25 260 / 0.15), transparent 25%),
-      linear-gradient(180deg, var(--background), var(--background));
-    background-attachment: fixed;
+    background-color: var(--background);
+    background-image: radial-gradient(rgb(139 140 126 / 0.22) 0.65px, transparent 0.65px);
+    background-size: 18px 18px;
   }
 
   .glass-card {
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     background: var(--card);
     border: 1px solid var(--border);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 18px 50px -34px rgb(25 28 15 / 0.28);
     border-radius: var(--radius);
   }
 
   .glass-panel {
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: oklch(from var(--background) l c h / 0.8);
+    background: var(--card);
     border-right: 1px solid var(--border);
   }
 
