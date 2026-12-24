@@ -472,44 +472,51 @@ export function AuthForm() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f7f7fb] px-4 py-10 text-slate-900 sm:px-6 lg:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-200/60 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-fuchsia-200/50 blur-3xl" />
+    <main className="relative min-h-screen overflow-hidden bg-[#f4f3ed] text-[#171813] selection:bg-[#d9f59b] selection:text-[#171813]">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.22] [background-image:radial-gradient(#8b8c7e_0.65px,transparent_0.65px)] [background-size:18px_18px]" />
+      <div className="relative mx-auto grid min-h-screen w-full max-w-[1440px] lg:grid-cols-[1.02fr_0.98fr]">
+        <aside className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#171813] px-12 py-10 text-[#f4f3ed] lg:flex xl:px-16 xl:py-12">
+          <div className="absolute -right-36 top-32 h-[34rem] w-[34rem] rounded-full border border-white/[0.08]" />
+          <div className="absolute -right-16 top-52 h-[24rem] w-[24rem] rounded-full border border-white/[0.08]" />
+          <div className="absolute -right-4 top-72 h-[14rem] w-[14rem] rounded-full bg-[#c8f169]" />
+          <div className="absolute -right-16 top-[19rem] h-[18rem] w-[18rem] rounded-full bg-[#b3df54] blur-[1px]" />
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c8f169] text-xl font-black tracking-tighter text-[#171813]">k.</div>
+            <span className="text-[1.65rem] font-black tracking-[-0.07em]">kinda</span>
+          </div>
 
-      <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-6xl flex-col items-center justify-center gap-8 lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <section className="w-full max-w-lg text-center lg:text-left">
-          <div className="mb-8 inline-flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-xl font-black text-white shadow-lg shadow-violet-500/25">
-              K
-            </div>
-            <span className="text-3xl font-black tracking-tight text-slate-950">Kinda<span className="text-violet-600">.</span></span>
-          </div>
-          <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-violet-600">A little more connected</p>
-          <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">
-            Your people.<br className="hidden lg:block" /> Your space.
-          </h1>
-          <p className="mx-auto mt-5 max-w-md text-base leading-7 text-slate-500 lg:mx-0">
-            Share what matters, discover new conversations, and stay close to the people who make your day.
-          </p>
-          <div className="mt-8 hidden items-center gap-3 text-sm font-medium text-slate-500 lg:flex">
-            <div className="flex -space-x-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-violet-100 text-xs font-bold text-violet-700">K</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-fuchsia-100 text-xs font-bold text-fuchsia-700">♡</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-indigo-100 text-xs font-bold text-indigo-700">✦</span>
-            </div>
-            <span>A fresh place to be yourself.</span>
-          </div>
-        </section>
+          <div className="relative z-10 mb-12 max-w-[34rem]">
+            <p className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[#c8f169]"><span className="h-px w-8 bg-[#c8f169]" /> A place to feel closer</p>
+            <h1 className="text-[4.4rem] font-semibold leading-[0.98] tracking-[-0.075em] xl:text-[5.6rem]">Life is better<br />when it's <span className="italic text-[#c8f169]">shared.</span></h1>
+            <p className="mt-7 max-w-sm text-[15px] leading-7 text-white/55">The little moments, the big thoughts, the people who just get you. Find your corner of the internet.</p>
 
-        <Card className="w-full max-w-xl justify-self-center rounded-3xl border border-white/80 bg-white/90 shadow-[0_24px_80px_-24px_rgba(50,35,90,0.25)] backdrop-blur-xl">
-        <CardHeader className="space-y-2 px-6 pt-8 text-center sm:px-10 sm:pt-10">
-          <div className="mb-2 flex justify-center lg:hidden">
-            <span className="rounded-full bg-violet-50 px-4 py-1.5 text-xs font-bold tracking-wide text-violet-700">WELCOME TO KINDA</span>
+            <div className="mt-12 max-w-[25rem] rotate-[-2deg] rounded-[1.65rem] border border-white/10 bg-white/[0.07] p-5 shadow-2xl shadow-black/20 backdrop-blur-sm">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d9a9a0] text-sm font-bold text-[#39201d]">M</div>
+                <div className="flex-1"><p className="text-sm font-semibold text-white">maya.m</p><p className="mt-0.5 text-xs text-white/40">just now · in your circle</p></div>
+                <span className="text-xl text-[#c8f169]">✳</span>
+              </div>
+              <p className="mt-4 text-[15px] leading-6 text-white/85">“A reminder to make more time for the things that make you feel alive.”</p>
+              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/45"><span>♡  128 people felt this</span><span className="text-[#c8f169]">Join the conversation ↗</span></div>
+            </div>
           </div>
-          <CardTitle className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            {isForgotPassword ? "Reset your password" : isLogin ? "Welcome back" : "Join the community"}
+          <div className="relative z-10 flex items-center justify-between text-[11px] font-medium tracking-wide text-white/35"><span>YOUR WORLD, A LITTLE CLOSER.</span><span>© KINDA 2026</span></div>
+        </aside>
+
+        <section className="relative flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10 xl:px-16">
+          <div className="absolute left-6 top-6 flex items-center gap-2 lg:hidden">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#171813] text-lg font-black text-[#c8f169]">k.</span>
+            <span className="text-2xl font-black tracking-[-0.07em]">kinda</span>
+          </div>
+          <Card className="my-16 w-full max-w-[470px] rounded-[1.75rem] border border-[#e7e6de] bg-[#fffefa] shadow-[0_28px_90px_-42px_rgba(25,28,15,0.28)]">
+        <CardHeader className="space-y-2 px-7 pb-5 pt-8 sm:px-10 sm:pt-10">
+          <div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#87945d]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#a9d64d]" /> {isForgotPassword ? "Account recovery" : isLogin ? "Good to have you back" : "Make yourself at home"}
+          </div>
+          <CardTitle className="text-[2rem] font-semibold leading-tight tracking-[-0.055em] text-[#171813] sm:text-[2.35rem]">
+            {isForgotPassword ? "Reset your password" : isLogin ? "Welcome back." : "Find your people."}
           </CardTitle>
-          <CardDescription className="mx-auto max-w-sm text-sm leading-6 text-slate-500 text-pretty">
+          <CardDescription className="max-w-sm text-[13px] leading-6 text-[#85867c] text-pretty">
             {isForgotPassword
               ? "Enter your email address and we'll send you instructions to reset your password"
               : isLogin
@@ -518,13 +525,13 @@ export function AuthForm() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="px-6 pb-8 sm:px-10 sm:pb-10">
+        <CardContent className="px-7 pb-8 sm:px-10 sm:pb-10">
           {isForgotPassword ? (
             // Forgot Password Form
             <div className="space-y-4">
               <form onSubmit={handleForgotPassword} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="forgot-email">Email Address</Label>
+                  <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="forgot-email">Email Address</Label>
                   <Input
                     id="forgot-email"
                     type="email"
@@ -537,13 +544,13 @@ export function AuthForm() {
                       }
                     }}
                     className={cn(
-                      "glass-input",
+                      "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                       errors.email && "border-destructive"
                     )}
                     required
                   />
                   {errors.email && (
-                    <p className="text-sm text-destructive">{errors.email}</p>
+                    <p className="text-xs font-medium text-red-600">{errors.email}</p>
                   )}
                 </div>
 
@@ -563,7 +570,7 @@ export function AuthForm() {
 
                 <Button
                   type="submit"
-                  className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
+                  className="h-12 w-full cursor-pointer rounded-xl bg-[#171813] text-sm font-semibold text-[#f8f8f3] shadow-[0_8px_18px_-10px_rgba(23,24,19,0.7)] transition hover:bg-[#34372b]"
                   disabled={isLoading}
                 >
                   {isLoading ? "Sending..." : "Send Reset Instructions"}
@@ -573,7 +580,7 @@ export function AuthForm() {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="text-sm text-muted-foreground cursor-pointer"
+                    className="text-xs font-semibold text-[#77796d] underline-offset-4 hover:text-[#171813] hover:underline cursor-pointer"
                     onClick={handleBackToLogin}
                   >
                     <ArrowLeft className="h-4 w-4 mr-2" />
@@ -588,13 +595,13 @@ export function AuthForm() {
               onValueChange={handleModeSwitch}
             >
               {/* Tab navigation for switching between login and register */}
-              <TabsList className="mb-6 grid w-full grid-cols-2 rounded-xl bg-slate-100 p-1">
-                <TabsTrigger value="login" className="cursor-pointer rounded-lg py-2.5 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-violet-700 data-[state=active]:shadow-sm">
+              <TabsList className="mb-7 grid h-12 w-full grid-cols-2 rounded-xl bg-[#f0f0e9] p-1">
+                <TabsTrigger value="login" className="cursor-pointer rounded-lg text-sm font-semibold text-[#85867c] transition data-[state=active]:bg-[#fffefa] data-[state=active]:text-[#171813] data-[state=active]:shadow-sm">
                   Sign In
                 </TabsTrigger>
                 <TabsTrigger
                   value="register"
-                  className="cursor-pointer rounded-lg py-2.5 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-violet-700 data-[state=active]:shadow-sm"
+                  className="cursor-pointer rounded-lg text-sm font-semibold text-[#85867c] transition data-[state=active]:bg-[#fffefa] data-[state=active]:text-[#171813] data-[state=active]:shadow-sm"
                 >
                   Sign Up
                 </TabsTrigger>
@@ -605,7 +612,7 @@ export function AuthForm() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Email Field */}
                   <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="login-email">Email</Label>
                     <Input
                       id="login-email"
                       type="email"
@@ -615,19 +622,19 @@ export function AuthForm() {
                         handleInputChange("email", e.target.value)
                       }
                       className={cn(
-                        "glass-input",
+                        "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                         errors.email && "border-destructive"
                       )}
                       required
                     />
                     {errors.email && (
-                      <p className="text-sm text-destructive">{errors.email}</p>
+                      <p className="text-xs font-medium text-red-600">{errors.email}</p>
                     )}
                   </div>
 
                   {/* Password Field with visibility toggle */}
                   <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="login-password">Password</Label>
                     <div className="relative">
                       <Input
                         id="login-password"
@@ -638,7 +645,7 @@ export function AuthForm() {
                           handleInputChange("password", e.target.value)
                         }
                         className={cn(
-                          "glass-input",
+                          "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                           errors.password && "border-destructive",
                           "pr-10"
                         )}
@@ -648,7 +655,7 @@ export function AuthForm() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-full rounded-r-xl px-3 py-2 text-[#85867c] hover:bg-transparent hover:text-[#171813]"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
@@ -659,7 +666,7 @@ export function AuthForm() {
                       </Button>
                     </div>
                     {errors.password && (
-                      <p className="text-sm text-destructive">
+                      <p className="text-xs font-medium text-red-600">
                         {errors.password}
                       </p>
                     )}
@@ -667,7 +674,7 @@ export function AuthForm() {
 
                   {/* General error message */}
                   {errors.general && (
-                    <p className="text-sm text-destructive text-center">
+                    <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-xs font-medium text-red-700">
                       {errors.general}
                     </p>
                   )}
@@ -675,7 +682,7 @@ export function AuthForm() {
                   {/* Submit Button */}
                   <Button
                     type="submit"
-                    className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
+                    className="h-12 w-full cursor-pointer rounded-xl bg-[#171813] text-sm font-semibold text-[#f8f8f3] shadow-[0_8px_18px_-10px_rgba(23,24,19,0.7)] transition hover:bg-[#34372b]"
                     disabled={isLoading}
                   >
                     {isLoading ? "Signing in..." : "Sign In"}
@@ -685,7 +692,7 @@ export function AuthForm() {
                     <Button
                       type="button"
                       variant="link"
-                      className="text-sm text-muted-foreground cursor-pointer"
+                      className="text-xs font-semibold text-[#77796d] underline-offset-4 hover:text-[#171813] hover:underline cursor-pointer"
                       onClick={() => setIsForgotPassword(true)}
                     >
                       Forgot your password?
@@ -699,9 +706,9 @@ export function AuthForm() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Avatar Upload Section (Optional) */}
                   <div className="space-y-2">
-                    <Label>Profile Picture (Optional)</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]">Profile Picture (Optional)</Label>
                     <div className="flex items-center space-x-4">
-                      <Avatar className="h-16 w-16">
+                      <Avatar className="h-16 w-16 rounded-2xl border border-[#e5e5dc]">
                         <AvatarImage
                           src={
                             avatarPreview ||
@@ -722,7 +729,7 @@ export function AuthForm() {
                         />
                         <Label
                           htmlFor="avatar-upload"
-                          className="cursor-pointer"
+                          className="cursor-pointer text-sm font-medium text-[#4e5144]"
                         >
                           <Button
                             type="button"
@@ -742,7 +749,7 @@ export function AuthForm() {
 
                   {/* Email Field */}
                   <div className="space-y-2">
-                    <Label htmlFor="register-email">Email *</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="register-email">Email *</Label>
                     <Input
                       id="register-email"
                       type="email"
@@ -752,20 +759,20 @@ export function AuthForm() {
                         handleInputChange("email", e.target.value)
                       }
                       className={cn(
-                        "glass-input",
+                        "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                         errors.email && "border-destructive"
                       )}
                       required
                     />
                     {errors.email && (
-                      <p className="text-sm text-destructive">{errors.email}</p>
+                      <p className="text-xs font-medium text-red-600">{errors.email}</p>
                     )}
                   </div>
 
                   {/* Name Fields */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name *</Label>
+                      <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="firstName">First Name *</Label>
                       <Input
                         id="firstName"
                         placeholder="First name"
@@ -774,19 +781,19 @@ export function AuthForm() {
                           handleInputChange("firstName", e.target.value)
                         }
                         className={cn(
-                          "glass-input",
+                          "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                           errors.firstName && "border-destructive"
                         )}
                         required
                       />
                       {errors.firstName && (
-                        <p className="text-sm text-destructive">
+                        <p className="text-xs font-medium text-red-600">
                           {errors.firstName}
                         </p>
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name *</Label>
+                      <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="lastName">Last Name *</Label>
                       <Input
                         id="lastName"
                         placeholder="Last name"
@@ -795,13 +802,13 @@ export function AuthForm() {
                           handleInputChange("lastName", e.target.value)
                         }
                         className={cn(
-                          "glass-input",
+                          "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                           errors.lastName && "border-destructive"
                         )}
                         required
                       />
                       {errors.lastName && (
-                        <p className="text-sm text-destructive">
+                        <p className="text-xs font-medium text-red-600">
                           {errors.lastName}
                         </p>
                       )}
@@ -809,12 +816,12 @@ export function AuthForm() {
                   </div>
                   {/* Gender Field */}
                   <div className="space-y-2">
-                    <Label htmlFor="gender">Gender *</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="gender">Gender *</Label>
                     <Select
                       value={formData.gender}
                       onValueChange={(val) => handleInputChange("gender", val)}
                     >
-                      <SelectTrigger className="w-[180px] glass-input">
+                      <SelectTrigger className="h-12 w-full rounded-xl border-[#e5e5dc] bg-[#f8f8f3] shadow-none">
                         <SelectValue placeholder="Select Your Gender" />
                       </SelectTrigger>
                       <SelectContent>
@@ -826,7 +833,7 @@ export function AuthForm() {
 
                   {/* Nickname Field (Optional) */}
                   <div className="space-y-2">
-                    <Label htmlFor="nickname">Nickname (Optional)</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="nickname">Nickname (Optional)</Label>
                     <Input
                       id="nickname"
                       placeholder="Choose a nickname"
@@ -834,19 +841,19 @@ export function AuthForm() {
                       onChange={(e) =>
                         handleInputChange("nickname", e.target.value)
                       }
-                      className="glass-input"
+                      className="h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35"
                     />
                   </div>
 
                   {/* Date of Birth Field */}
                   <div className="space-y-2">
-                    <Label>Date of Birth *</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]">Date of Birth *</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button
                           variant="outline"
                           className={cn(
-                            "w-full justify-start text-left font-normal",
+                            "h-12 w-full justify-start rounded-xl border-[#e5e5dc] bg-[#f8f8f3] text-left font-normal shadow-none hover:bg-[#f2f3eb]",
                             !formData.dateOfBirth && "text-muted-foreground",
                             errors.dateOfBirth && "border-destructive"
                           )}
@@ -875,7 +882,7 @@ export function AuthForm() {
                       </PopoverContent>
                     </Popover>
                     {errors.dateOfBirth && (
-                      <p className="text-sm text-destructive">
+                      <p className="text-xs font-medium text-red-600">
                         {errors.dateOfBirth}
                       </p>
                     )}
@@ -883,7 +890,7 @@ export function AuthForm() {
 
                   {/* About Me Field (Optional) */}
                   <div className="space-y-2">
-                    <Label htmlFor="aboutMe">About Me (Optional)</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="aboutMe">About Me (Optional)</Label>
                     <Textarea
                       id="aboutMe"
                       placeholder="Tell us about yourself..."
@@ -892,13 +899,13 @@ export function AuthForm() {
                         handleInputChange("aboutMe", e.target.value)
                       }
                       rows={3}
-                      className="glass-input"
+                      className="h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35"
                     />
                   </div>
 
                   {/* Password Fields */}
                   <div className="space-y-2">
-                    <Label htmlFor="register-password">Password *</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="register-password">Password *</Label>
                     <div className="relative">
                       <Input
                         id="register-password"
@@ -909,7 +916,7 @@ export function AuthForm() {
                           handleInputChange("password", e.target.value)
                         }
                         className={cn(
-                          "glass-input",
+                          "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                           errors.password && "border-destructive",
                           "pr-10"
                         )}
@@ -919,7 +926,7 @@ export function AuthForm() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-full rounded-r-xl px-3 py-2 text-[#85867c] hover:bg-transparent hover:text-[#171813]"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
@@ -930,14 +937,14 @@ export function AuthForm() {
                       </Button>
                     </div>
                     {errors.password && (
-                      <p className="text-sm text-destructive">
+                      <p className="text-xs font-medium text-red-600">
                         {errors.password}
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                    <Label className="text-[12px] font-semibold tracking-wide text-[#45473d]" htmlFor="confirmPassword">Confirm Password *</Label>
                     <div className="relative">
                       <Input
                         id="confirmPassword"
@@ -957,7 +964,7 @@ export function AuthForm() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-full rounded-r-xl px-3 py-2 text-[#85867c] hover:bg-transparent hover:text-[#171813]"
                         onClick={() =>
                           setShowConfirmPassword(!showConfirmPassword)
                         }
@@ -970,7 +977,7 @@ export function AuthForm() {
                       </Button>
                     </div>
                     {errors.confirmPassword && (
-                      <p className="text-sm text-destructive">
+                      <p className="text-xs font-medium text-red-600">
                         {errors.confirmPassword}
                       </p>
                     )}
@@ -978,7 +985,7 @@ export function AuthForm() {
 
                   {/* General error message */}
                   {errors.general && (
-                    <p className="text-sm text-destructive text-center">
+                    <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-xs font-medium text-red-700">
                       {errors.general}
                     </p>
                   )}
@@ -986,7 +993,7 @@ export function AuthForm() {
                   {/* Submit Button */}
                   <Button
                     type="submit"
-                    className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
+                    className="h-12 w-full cursor-pointer rounded-xl bg-[#171813] text-sm font-semibold text-[#f8f8f3] shadow-[0_8px_18px_-10px_rgba(23,24,19,0.7)] transition hover:bg-[#34372b]"
                     disabled={isLoading}
                   >
                     {isLoading ? "Creating Account..." : "Create Account"}
@@ -996,7 +1003,8 @@ export function AuthForm() {
             </Tabs>
           )}
         </CardContent>
-      </Card>
+          </Card>
+        </section>
       </div>
     </main>
   );
