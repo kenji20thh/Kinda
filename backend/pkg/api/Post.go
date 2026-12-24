@@ -94,34 +94,35 @@ func (S *Server) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (S *Server) GetAllPosts(targetedUserID, currentUserID int) ([]Post, error) {
-	qery := ``
-	args := []interface{}{}
-	if targetedUserID != 0 {
-		qery = `
-	SELECT 
-			p.id, p.content, p.image, p.created_at, p.privacy,
-			u.id, u.first_name, u.last_name, u.nickname, u.avatar, u.is_private, u.url,
-			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
-		FROM posts p
-		JOIN users u ON p.user_id = u.id
-		WHERE p.user_id = ? AND p.group_id IS NULL
-		ORDER BY p.id DESC
-	`
-		args = append(args, targetedUserID)
-	} else {
-		qery = `
-	SELECT 
+	// The WHERE clause applies the rules of CheckPostPrivacy to the whole list at once,
+	// so the feed costs one query. Keep the two in step.
+	// Group posts are left out; a targetedUserID of 0 means every author.
+	rows, err := S.db.Query(`
+		SELECT
 			p.id, p.content, p.image, p.created_at, p.privacy,
 			u.id, u.first_name, u.last_name, u.nickname, u.avatar, u.is_private, u.url,
 			(SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
 		FROM posts p
 		JOIN users u ON p.user_id = u.id
 		WHERE p.group_id IS NULL
+			AND (?1 = 0 OR p.user_id = ?1)
+			AND (
+				p.user_id = ?2
+				OR (
+					-- a private profile or an almost-private post needs a follow
+					(
+						(NOT u.is_private AND p.privacy != 'almost-private')
+						OR EXISTS(SELECT 1 FROM follows f WHERE f.follower_id = ?2 AND f.following_id = p.user_id)
+					)
+					AND (
+						p.privacy IN ('public', 'almost-private')
+						OR (p.privacy = 'private'
+							AND EXISTS(SELECT 1 FROM posts_private pp WHERE pp.post_id = p.id AND pp.user_id = ?2))
+					)
+				)
+			)
 		ORDER BY p.id DESC
-	`
-	}
-	rows, err := S.db.Query(qery, args...)
-
+	`, targetedUserID, currentUserID)
 	if err != nil {
 		return nil, err
 	}
@@ -139,14 +140,6 @@ func (S *Server) GetAllPosts(targetedUserID, currentUserID int) ([]Post, error) 
 		); err != nil {
 			return nil, err
 		}
-		allowed, err := S.CheckPostPrivacy(post.ID, currentUserID)
-		if err != nil {
-			return nil, err
-		}
-		if !allowed {
-			continue
-		}
-
 		post.Author = Author{
 			Name:      firstName.String + " " + lastName.String,
 			Username:  nickname.String,
@@ -158,7 +151,7 @@ func (S *Server) GetAllPosts(targetedUserID, currentUserID int) ([]Post, error) 
 		posts = append(posts, post)
 	}
 
-	return posts, nil
+	return posts, rows.Err()
 }
 
 func (S *Server) GetUserIdFromPostID(postID int) (int, error) {

@@ -135,6 +135,12 @@ func (S *Server) AcceptFollowRequestHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// the request is answered, so its notification must leave the list.
+	// The follow is already saved: a failure here is only logged.
+	if err := S.DeleteNotification(FollowerID, FollowingID, "follow_request"); err != nil {
+		fmt.Printf("Error deleting follow request notification: %v\n", err)
+	}
+
 	notification := Notification{
 		ID:        (FollowerID),
 		ActorID:   (FollowingID),
@@ -239,9 +245,34 @@ func (S *Server) SendFollowRequestHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	// a follow request only makes sense for an existing, private, not yet followed user
+	var isPrivate, isFollowing bool
+	err := S.db.QueryRow(`
+		SELECT is_private,
+			EXISTS(SELECT 1 FROM follows WHERE follower_id = ? AND following_id = users.id)
+		FROM users WHERE id = ?
+	`, followerID, followingID).Scan(&isPrivate, &isFollowing)
+	if err == sql.ErrNoRows {
+		tools.SendJSONError(w, "user not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		fmt.Printf("Error checking follow target: %v\n", err)
+		tools.SendJSONError(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	if isFollowing {
+		tools.SendJSONError(w, "you already follow this user", http.StatusConflict)
+		return
+	}
+	if !isPrivate {
+		tools.SendJSONError(w, "this profile is public, follow it directly", http.StatusBadRequest)
+		return
+	}
+
 	// check duplicate
 	var exists int
-	err := S.db.QueryRow(`
+	err = S.db.QueryRow(`
 		SELECT COUNT(*) 
 		FROM follow_requests 
 		WHERE sender_id = ? AND receiver_id = ? AND status = 'pending'
