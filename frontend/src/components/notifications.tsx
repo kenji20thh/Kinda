@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getWebSocket } from "@/lib/websocket";
+import { addMessageListener } from "@/lib/websocket";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,64 +39,29 @@ function NotificationsPage({ onNewPost }: NotificationsPageProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const useNotificationCount = () => {
-    useEffect(() => {
-      const init = async () => {
-        try {
-          const res = await fetch(`${siteConfig.domain}/api/notifications`, {
-            credentials: "include",
-          });
-          const data = await res.json();
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const unread = data?.filter((n: any) => !n.isRead).length || 0;
-
-          setNotifications(data || []);
-          setCount(unread);
-        } catch (err) {
-          console.error("Failed to fetch initial notifications", err);
-        }
-      };
-      init();
-
-      const ws = getWebSocket();
-      if (!ws) return;
-
-      ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-
-        if (data.channel === "notifications-new") {
-          init();
-        }
-
-        if (data.channel === "notifications-read") {
-          setCount((prev) => Math.max(prev - 1, 0));
-        }
-
-        if (data.channel === "notifications-delete") {
-          init();
-        }
-
-        if (data.channel === "notifications-all-read") {
-          setCount(0);
-        }
-      };
-    }, []);
-
-    return count;
-  };
-
-  // Load notifications when component mounts
+  // Load notifications and keep them live
   useEffect(() => {
-    const loadNotifications = async () => {
-      try {
-        const fetchedNotifications = await fetchNotifications();
-        setNotifications(fetchedNotifications);
-      } catch (error) {
-        console.error("Error loading notifications:", error);
-      }
+    const load = async () => {
+      const data = await fetchNotifications();
+      setNotifications(data);
+      setCount(data.filter((n) => !n.isRead).length);
     };
+    load();
 
-    loadNotifications();
+    return addMessageListener((data) => {
+      if (
+        data.channel === "notifications-new" ||
+        data.channel === "notifications-delete"
+      ) {
+        load();
+      }
+      if (data.channel === "notifications-read") {
+        setCount((prev) => Math.max(prev - 1, 0));
+      }
+      if (data.channel === "notifications-all-read") {
+        setCount(0);
+      }
+    });
   }, []);
 
   const getNotificationIcon = (type: string) => {
@@ -196,7 +161,7 @@ function NotificationsPage({ onNewPost }: NotificationsPageProps) {
       <SidebarNavigation
         activeItem="notifications"
         onNewPost={handleNewPost}
-        notificationCount={useNotificationCount()}
+        notificationCount={count}
         isMobileMenuOpen={isMobileMenuOpen}
         onMobileMenuToggle={toggleMobileMenu}
       />

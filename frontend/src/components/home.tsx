@@ -20,10 +20,12 @@ import {
 import { useNotificationCount } from "@/lib/notifications";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import GifPicker from "gif-picker-react";
-import { getWebSocket } from "@/lib/websocket";
+import { addMessageListener } from "@/lib/websocket";
 import { siteConfig } from "@/config/site.config";
+import { fileUrl } from "@/lib/urls";
 
 interface Comment {
+  image?: string;
   id: string;
   author: {
     name: string;
@@ -80,29 +82,9 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
   const [showGifPicker, setShowGifPicker] = useState<{
     [key: string]: boolean;
   }>({});
-  const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const ws = getWebSocket();
-    if (!ws) return;
-    wsRef.current = ws;
-
-    // Handlers: separated to keep effect concise
-    const onMessage = (event: MessageEvent) => {
-      try {
-        const data = JSON.parse(event.data);
-        handleWsEvent(data);
-      } catch (err) {
-        console.error("Invalid ws message", err);
-      }
-    };
-
-    ws.addEventListener("message", onMessage);
-
-    return () => {
-      ws.removeEventListener("message", onMessage);
-      wsRef.current = null;
-    };
+    return addMessageListener((data) => handleWsEvent(data));
   }, []);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -366,6 +348,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                 </span>
               </div>
               <p className="text-sm text-foreground">{comment.content}</p>
+              {comment.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={fileUrl(comment.image, "comment")}
+                  alt="Comment image"
+                  className="mt-2 max-w-[280px] rounded-lg"
+                />
+              )}
             </div>
             <div className="flex items-center gap-4 mt-2">
               <Button

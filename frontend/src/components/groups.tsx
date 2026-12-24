@@ -50,6 +50,7 @@ import {
 import { useNotificationCount } from "@/lib/notifications";
 import { GroupChat } from "./group-chat";
 import { siteConfig } from "@/config/site.config";
+import { fileUrl } from "@/lib/urls";
 
 // Interfaces
 interface Group {
@@ -963,7 +964,7 @@ export function GroupsPage({ onNewPost, initialGroupId }: GroupsPageProps) {
                                 <div className="rounded-xl overflow-hidden bg-black/5 border border-border/20">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img
-                                    src={post.image}
+                                    src={fileUrl(post.image, "post")}
                                     alt="Post image"
                                     className="w-full h-auto max-h-[500px] object-contain"
                                   />

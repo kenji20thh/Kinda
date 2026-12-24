@@ -88,7 +88,9 @@ export function GroupChat({
       initWebSocket(0);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const removeListener = addMessageListener((data: any) => {
+      const removeListener = addMessageListener((event: any) => {
+        // the server sends group messages inside a "chat" event
+        const data = event.channel === "chat" ? event.payload : event;
         if (
           data.type === "group_message" &&
           data.groupId === parseInt(groupId)
@@ -98,7 +100,7 @@ export function GroupChat({
             content: data.content,
             authorId: data.senderId.toString(),
             authorName: data.sender.firstName + " " + data.sender.lastName,
-            authorAvatar: data.sender.avatar || "",
+            authorAvatar: data.sender.avatarUrl || data.sender.avatar || "",
             timestamp: data.createdAt,
             type: "text", // Backend currently only supports text content in this payload structure
             isOwn: false, // We'll handle "isOwn" logic by checking senderId against current user if needed,

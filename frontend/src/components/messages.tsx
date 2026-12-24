@@ -32,9 +32,10 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
-import { getWebSocket } from "@/lib/websocket";
+import { addMessageListener } from "@/lib/websocket";
 import { timeAgo } from "@/lib/tools";
 import { siteConfig } from "@/config/site.config";
+import { fileUrl } from "@/lib/urls";
 
 interface Message {
   id: string;
@@ -43,6 +44,7 @@ interface Message {
   isOwn: boolean;
   isRead: boolean;
   type: "text" | "emoji" | "gif" | "image";
+  image?: string;
 }
 
 interface Chat {
@@ -122,34 +124,12 @@ export function MessagesPage({
   const [newChatSearch, setNewChatSearch] = useState("");
   const [isCreatingChat, setIsCreatingChat] = useState(false);
 
-  // keep a ref to ws to add/remove handlers cleanly
-  const wsRef = useRef<WebSocket | null>(null);
-
   // ===========================
   //  WebSocket setup & handlers
   //  - moved logic into named functions for clarity
   // ===========================
   useEffect(() => {
-    const ws = getWebSocket();
-    if (!ws) return;
-    wsRef.current = ws;
-
-    // Handlers: separated to keep effect concise
-    const onMessage = (event: MessageEvent) => {
-      try {
-        const data = JSON.parse(event.data);
-        handleWsEvent(data);
-      } catch (err) {
-        console.error("Invalid ws message", err);
-      }
-    };
-
-    ws.addEventListener("message", onMessage);
-
-    return () => {
-      ws.removeEventListener("message", onMessage);
-      wsRef.current = null;
-    };
+    return addMessageListener((data) => handleWsEvent(data));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedChat, onUserProfileClick]); // keep dependency minimal; handler uses latest selectedChat via closures
 
@@ -573,7 +553,6 @@ export function MessagesPage({
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const imageUrl = URL.createObjectURL(file);
     const avatarForm = new FormData();
     let avatarUrl = "";
     avatarForm.append("file", file);
@@ -598,9 +577,14 @@ export function MessagesPage({
         console.error(err);
       });
 
+    if (!avatarUrl) {
+      event.target.value = "";
+      return;
+    }
+
     const message: Message = {
       id: uuidv4(),
-      content: avatarUrl || imageUrl,
+      content: avatarUrl,
       timestamp: new Date().toLocaleString(),
       isOwn: true,
       isRead: false,
@@ -1059,7 +1043,7 @@ export function MessagesPage({
                                       <div className="rounded-xl overflow-hidden border border-border/50 shadow-md max-w-[280px]">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
-                                          src={message.content}
+                                          src={fileUrl(message.image || message.content, "message")}
                                           alt="GIF"
                                           className="w-full h-auto"
                                         />
@@ -1068,12 +1052,15 @@ export function MessagesPage({
                                       <div className="rounded-xl overflow-hidden border border-border/50 shadow-md max-w-[280px] group relative">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
-                                          src={`${siteConfig.domain}/${message.content}`}
+                                          src={fileUrl(message.image || message.content, "message")}
                                           alt="Shared image"
                                           className="w-full h-auto cursor-pointer transition-transform duration-500 group-hover:scale-105"
                                           onClick={() =>
                                             window.open(
-                                              message.content,
+                                              fileUrl(
+                                                message.image || message.content,
+                                                "message"
+                                              ),
                                               "_blank"
                                             )
                                           }

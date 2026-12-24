@@ -31,6 +31,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { siteConfig } from "@/config/site.config";
+import { toBirthDate } from "@/lib/dates";
 
 export interface UserData {
   id: string;
@@ -134,6 +135,10 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
     formData.nickname = formData.nickname || userData.nickname;
     formData.aboutMe = formData.aboutMe || userData.aboutMe;
     formData.dateOfBirth = formData.dateOfBirth || userData.dateOfBirth;
+    // older saves stored only YYYY-MM-DD, which the server cannot read
+    if (formData.dateOfBirth?.length === 10) {
+      formData.dateOfBirth += "T00:00:00.000Z";
+    }
     formData.firstName = formData.firstName || userData.firstName;
     formData.lastName = formData.lastName || userData.lastName;
     formData.email = formData.email || userData.email;
@@ -374,12 +379,7 @@ export function ProfileSettings({ userData, onSave }: ProfileSettingsProps) {
                         handleInputChange(
                           "dateOfBirth",
                           date instanceof Date && !isNaN(date.getTime())
-                            ? // build YYYY-MM-DD from local date parts to avoid timezone shifts
-                              `${date.getFullYear()}-${String(
-                                date.getMonth() + 1
-                              ).padStart(2, "0")}-${String(
-                                date.getDate()
-                              ).padStart(2, "0")}`
+                            ? toBirthDate(date)
                             : ""
                         )
                       }

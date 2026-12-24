@@ -27,8 +27,10 @@ import { useNotificationCount } from "@/lib/notifications";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import GifPicker from "gif-picker-react";
 import { siteConfig } from "@/config/site.config";
+import { fileUrl } from "@/lib/urls";
 
 interface Comment {
+  image?: string;
   id: string;
   author: {
     name: string;
@@ -291,6 +293,7 @@ function UserProfile({
           content: commentText,
           parentCommentId: parentCommentId || null,
           postId: postId,
+          type: "text",
         }),
       });
 
@@ -435,6 +438,14 @@ function UserProfile({
                 </span>
               </div>
               <p className="text-sm text-foreground">{comment.content}</p>
+              {comment.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={fileUrl(comment.image, "comment")}
+                  alt="Comment image"
+                  className="mt-2 max-w-[280px] rounded-lg"
+                />
+              )}
             </div>
             <div className="flex items-center gap-4 mt-2">
               <Button
@@ -630,7 +641,9 @@ function UserProfile({
                     <div className="flex items-center gap-2 bg-muted/30 px-3 py-1.5 rounded-full border border-border/50">
                       <Calendar className="h-4 w-4 text-primary" />
                       Born{" "}
-                      {new Date(profileData.dateOfBirth).toLocaleDateString()}
+                      {new Date(profileData.dateOfBirth).toLocaleDateString(undefined, {
+                        timeZone: "UTC",
+                      })}
                     </div>
                   </div>
 
@@ -756,9 +769,7 @@ function UserProfile({
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={
-                                post.image.startsWith("http")
-                                  ? post.image
-                                  : `${siteConfig.domain}/${post.image}`
+                                fileUrl(post.image, "post")
                               }
                               alt="Post content"
                               className="w-full h-auto max-h-[500px] object-contain"

@@ -34,6 +34,7 @@ import { CalendarIcon, Upload, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site.config";
+import { toBirthDate } from "@/lib/dates";
 
 interface FormData {
   // Required fields for registration
@@ -301,6 +302,8 @@ export function AuthForm() {
                 general: String(err.message || err),
               }));
             });
+          // no avatar URL means the upload failed: do not register
+          if (!avatarUrl) return;
         } else {
           avatarUrl = "/uploads/default.jpg";
         }
@@ -317,7 +320,7 @@ export function AuthForm() {
             firstName: formData.firstName,
             lastName: formData.lastName,
             dateOfBirth: formData.dateOfBirth
-              ? formData.dateOfBirth.toISOString()
+              ? toBirthDate(formData.dateOfBirth)
               : "",
             nickname: formData.nickname,
             aboutMe: formData.aboutMe,
