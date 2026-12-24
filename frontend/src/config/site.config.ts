@@ -19,7 +19,11 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   siteName: "Social Network",
-  domain: "http://localhost:8080",
+  // NEXT_PUBLIC_API_URL is read at build time
+  domain: (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(
+    /\/+$/,
+    ""
+  ),
   logo: "https://avatars.githubusercontent.com/u/89809533?v=4",
   theme: {
     default: "dark",
