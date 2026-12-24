@@ -472,13 +472,44 @@ export function AuthForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center glass-page p-6">
-      <Card className="w-full max-w-md mx-auto shadow-lg glass-card">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold text-balance">
-            {isForgotPassword ? "Reset Password" : "Welcome to Social Network"}
+    <main className="relative min-h-screen overflow-hidden bg-[#f7f7fb] px-4 py-10 text-slate-900 sm:px-6 lg:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-200/60 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-fuchsia-200/50 blur-3xl" />
+
+      <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-6xl flex-col items-center justify-center gap-8 lg:grid lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <section className="w-full max-w-lg text-center lg:text-left">
+          <div className="mb-8 inline-flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-xl font-black text-white shadow-lg shadow-violet-500/25">
+              K
+            </div>
+            <span className="text-3xl font-black tracking-tight text-slate-950">Kinda<span className="text-violet-600">.</span></span>
+          </div>
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-violet-600">A little more connected</p>
+          <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">
+            Your people.<br className="hidden lg:block" /> Your space.
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-base leading-7 text-slate-500 lg:mx-0">
+            Share what matters, discover new conversations, and stay close to the people who make your day.
+          </p>
+          <div className="mt-8 hidden items-center gap-3 text-sm font-medium text-slate-500 lg:flex">
+            <div className="flex -space-x-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-violet-100 text-xs font-bold text-violet-700">K</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-fuchsia-100 text-xs font-bold text-fuchsia-700">♡</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f7f7fb] bg-indigo-100 text-xs font-bold text-indigo-700">✦</span>
+            </div>
+            <span>A fresh place to be yourself.</span>
+          </div>
+        </section>
+
+        <Card className="w-full max-w-xl justify-self-center rounded-3xl border border-white/80 bg-white/90 shadow-[0_24px_80px_-24px_rgba(50,35,90,0.25)] backdrop-blur-xl">
+        <CardHeader className="space-y-2 px-6 pt-8 text-center sm:px-10 sm:pt-10">
+          <div className="mb-2 flex justify-center lg:hidden">
+            <span className="rounded-full bg-violet-50 px-4 py-1.5 text-xs font-bold tracking-wide text-violet-700">WELCOME TO KINDA</span>
+          </div>
+          <CardTitle className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            {isForgotPassword ? "Reset your password" : isLogin ? "Welcome back" : "Join the community"}
           </CardTitle>
-          <CardDescription className="text-muted-foreground text-pretty">
+          <CardDescription className="mx-auto max-w-sm text-sm leading-6 text-slate-500 text-pretty">
             {isForgotPassword
               ? "Enter your email address and we'll send you instructions to reset your password"
               : isLogin
@@ -487,7 +518,7 @@ export function AuthForm() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="px-6 pb-8 sm:px-10 sm:pb-10">
           {isForgotPassword ? (
             // Forgot Password Form
             <div className="space-y-4">
@@ -532,7 +563,7 @@ export function AuthForm() {
 
                 <Button
                   type="submit"
-                  className="w-full cursor-pointer glass-button text-white"
+                  className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
                   disabled={isLoading}
                 >
                   {isLoading ? "Sending..." : "Send Reset Instructions"}
@@ -557,13 +588,13 @@ export function AuthForm() {
               onValueChange={handleModeSwitch}
             >
               {/* Tab navigation for switching between login and register */}
-              <TabsList className="grid w-full grid-cols-2 mb-6 glass-tablist">
-                <TabsTrigger value="login" className="text-sm cursor-pointer">
+              <TabsList className="mb-6 grid w-full grid-cols-2 rounded-xl bg-slate-100 p-1">
+                <TabsTrigger value="login" className="cursor-pointer rounded-lg py-2.5 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-violet-700 data-[state=active]:shadow-sm">
                   Sign In
                 </TabsTrigger>
                 <TabsTrigger
                   value="register"
-                  className="text-sm cursor-pointer"
+                  className="cursor-pointer rounded-lg py-2.5 text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-violet-700 data-[state=active]:shadow-sm"
                 >
                   Sign Up
                 </TabsTrigger>
@@ -644,7 +675,7 @@ export function AuthForm() {
                   {/* Submit Button */}
                   <Button
                     type="submit"
-                    className="w-full cursor-pointer glass-button text-white"
+                    className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
                     disabled={isLoading}
                   >
                     {isLoading ? "Signing in..." : "Sign In"}
@@ -955,7 +986,7 @@ export function AuthForm() {
                   {/* Submit Button */}
                   <Button
                     type="submit"
-                    className="w-full cursor-pointer glass-button text-white"
+                    className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold text-white shadow-md shadow-violet-500/20 transition hover:from-violet-700 hover:to-fuchsia-700"
                     disabled={isLoading}
                   >
                     {isLoading ? "Creating Account..." : "Create Account"}
@@ -966,6 +997,7 @@ export function AuthForm() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </main>
   );
 }
