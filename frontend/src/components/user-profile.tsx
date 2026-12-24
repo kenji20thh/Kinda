@@ -574,7 +574,7 @@ function UserProfile({
         {/* Profile Header */}
         <div className="relative">
           {/* Cover Image Placeholder - could be added to user model later */}
-          <div className="h-64 w-full bg-gradient-to-r from-primary/20 via-purple-500/20 to-blue-500/20 relative overflow-hidden">
+          <div className="h-64 w-full bg-gradient-to-r from-[#c8f169]/70 via-[#c8f169]/30 to-[#d9a9a0]/30 relative overflow-hidden">
             <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background"></div>
           </div>
@@ -594,7 +594,7 @@ function UserProfile({
 
                 {/* Avatar */}
                 <div className="relative group">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary to-purple-600 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                  <div className="absolute -inset-1 bg-gradient-to-r from-[#c8f169] to-[#a9d64d] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
                   <Avatar className="h-40 w-40 border-4 border-background relative">
                     <AvatarImage
                       src={
@@ -731,7 +731,7 @@ function UserProfile({
                   >
                     <CardContent className="p-0">
                       {/* Post Header */}
-                      <div className="p-5 flex items-center gap-4 border-b border-border/40 bg-white/5">
+                      <div className="p-5 flex items-center gap-4 border-b border-border/40 bg-muted/40">
                         <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                           <AvatarImage
                             src={
@@ -908,7 +908,7 @@ function UserProfile({
                                   onEmojiClick={(e) =>
                                     handleEmojiSelect(e.emoji, post.id)
                                   }
-                                  theme={Theme.DARK}
+                                  theme={Theme.LIGHT}
                                   width={300}
                                   height={350}
                                 />
@@ -924,7 +924,7 @@ function UserProfile({
                                   }
                                   tenorApiKey="AIzaSyB78CUkLJjdlA67853bVqpcwjJaywRAlaQ"
                                   width={300}
-                                  theme={Theme.DARK}
+                                  theme={Theme.LIGHT}
                                 />
                               </div>
                             </div>

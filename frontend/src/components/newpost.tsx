@@ -244,8 +244,8 @@ export function NewPostModal({ isOpen, onClose, onPost }: NewPostModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[600px] w-full glass-card border-0 p-0 overflow-hidden shadow-2xl">
-        <DialogHeader className="p-6 border-b border-border/40 bg-white/5">
-          <DialogTitle className="text-xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
+        <DialogHeader className="p-6 border-b border-border/40 bg-muted/40">
+          <DialogTitle className="text-xl font-bold text-foreground">
             Create New Post
           </DialogTitle>
         </DialogHeader>
@@ -340,7 +340,7 @@ export function NewPostModal({ isOpen, onClose, onPost }: NewPostModalProps) {
               <div className="absolute bottom-full left-0 mb-2 shadow-2xl rounded-xl overflow-hidden">
                 <EmojiPicker
                   onEmojiClick={(e) => handleEmojiSelect(e.emoji)}
-                  theme={Theme.DARK}
+                  theme={Theme.LIGHT}
                   width={350}
                   height={400}
                 />
@@ -354,7 +354,7 @@ export function NewPostModal({ isOpen, onClose, onPost }: NewPostModalProps) {
                   onGifClick={(g) => handleGifSelect(g.url)}
                   tenorApiKey="AIzaSyB78CUkLJjdlA67853bVqpcwjJaywRAlaQ"
                   width={350}
-                  theme={Theme.DARK}
+                  theme={Theme.LIGHT}
                 />
               </div>
             </div>
@@ -401,7 +401,7 @@ export function NewPostModal({ isOpen, onClose, onPost }: NewPostModalProps) {
                       className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
                         selectedFollowers.includes(follower.id)
                           ? "bg-primary/15 border border-primary/20"
-                          : "hover:bg-white/5 border border-transparent"
+                          : "hover:bg-muted border border-transparent"
                       }`}
                     >
                       <Avatar className="h-8 w-8">
@@ -490,7 +490,7 @@ export function NewPostModal({ isOpen, onClose, onPost }: NewPostModalProps) {
               <Button
                 variant="ghost"
                 onClick={handleClose}
-                className="hover:bg-white/5"
+                className="hover:bg-muted"
               >
                 Cancel
               </Button>

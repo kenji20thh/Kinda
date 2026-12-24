@@ -183,7 +183,7 @@ export function GroupChat({
         <DialogHeader className="p-4 border-b border-border/40 bg-background/40 backdrop-blur-md z-10">
           <DialogTitle className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-primary-foreground font-bold shadow-lg">
+              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#c8f169] to-[#a9d64d] flex items-center justify-center text-[#171813] font-bold shadow-lg">
                 {groupTitle.slice(0, 2).toUpperCase()}
               </div>
               <div>
@@ -312,7 +312,7 @@ export function GroupChat({
           <div className="absolute bottom-20 left-4 z-50 shadow-2xl rounded-xl overflow-hidden border border-border/50">
             <EmojiPicker
               onEmojiClick={handleEmojiSelect}
-              theme={Theme.DARK}
+              theme={Theme.LIGHT}
               width={300}
               height={400}
             />

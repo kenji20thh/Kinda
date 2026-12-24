@@ -632,7 +632,7 @@ export function GroupsPage({ onNewPost, initialGroupId }: GroupsPageProps) {
                       key={group.id}
                       className="glass-card rounded-2xl overflow-hidden border border-border/40 hover:border-primary/30 hover:shadow-lg transition-all duration-300 group flex flex-col h-full"
                     >
-                      <div className="h-24 bg-gradient-to-r from-primary/20 to-purple-500/20 relative">
+                      <div className="h-24 bg-gradient-to-r from-[#c8f169]/60 to-[#c8f169]/15 relative">
                         <div className="absolute -bottom-8 left-6">
                           <Avatar className="h-16 w-16 ring-4 ring-background shadow-md">
                             <AvatarImage
@@ -724,7 +724,7 @@ export function GroupsPage({ onNewPost, initialGroupId }: GroupsPageProps) {
                         key={group.id}
                         className="glass-card rounded-2xl overflow-hidden border border-border/40 hover:border-primary/30 hover:shadow-lg transition-all duration-300 group flex flex-col h-full"
                       >
-                        <div className="h-24 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 relative">
+                        <div className="h-24 bg-gradient-to-r from-[#d9a9a0]/45 to-[#d9a9a0]/10 relative">
                           <div className="absolute top-4 right-4">
                             {group.isOwner && (
                               <Badge className="bg-primary text-primary-foreground shadow-sm">
@@ -775,7 +775,7 @@ export function GroupsPage({ onNewPost, initialGroupId }: GroupsPageProps) {
                 >
                   {/* Group Header */}
                   <div className="glass-card rounded-3xl overflow-hidden border border-border/50 shadow-xl">
-                    <div className="h-48 bg-gradient-to-r from-primary/30 via-purple-500/20 to-blue-500/20 relative">
+                    <div className="h-48 bg-gradient-to-r from-[#c8f169]/70 via-[#c8f169]/30 to-[#d9a9a0]/30 relative">
                       <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
                     </div>
                     <div className="px-8 pb-8 relative">
@@ -933,7 +933,7 @@ export function GroupsPage({ onNewPost, initialGroupId }: GroupsPageProps) {
                             key={post.id}
                             className="glass-card rounded-2xl p-0 overflow-hidden border border-border/40 hover:shadow-md transition-all"
                           >
-                            <div className="p-5 flex items-center gap-4 border-b border-border/40 bg-white/5">
+                            <div className="p-5 flex items-center gap-4 border-b border-border/40 bg-muted/40">
                               <Avatar className="h-10 w-10 ring-2 ring-primary/10">
                                 <AvatarImage
                                   src={post.author.avatar}

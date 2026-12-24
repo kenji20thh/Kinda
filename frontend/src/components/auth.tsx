@@ -479,10 +479,10 @@ export function AuthForm() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f4f3ed] text-[#171813] selection:bg-[#d9f59b] selection:text-[#171813]">
+    <main className="relative min-h-screen w-full overflow-x-clip bg-[#f4f3ed] text-[#171813] selection:bg-[#d9f59b] selection:text-[#171813]">
       <div className="pointer-events-none absolute inset-0 opacity-[0.22] [background-image:radial-gradient(#8b8c7e_0.65px,transparent_0.65px)] [background-size:18px_18px]" />
-      <div className="relative mx-auto grid min-h-screen w-full max-w-[1440px] lg:grid-cols-[1.02fr_0.98fr]">
-        <aside className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#171813] px-12 py-10 text-[#f4f3ed] lg:flex xl:px-16 xl:py-12">
+      <div className="relative grid min-h-screen w-full lg:grid-cols-[1.02fr_0.98fr]">
+        <aside className="sticky top-0 hidden h-screen self-start flex-col justify-between overflow-hidden bg-[#171813] px-12 py-10 text-[#f4f3ed] lg:flex xl:px-16 xl:py-12">
           <div className="absolute -right-36 top-32 h-[34rem] w-[34rem] rounded-full border border-white/[0.08]" />
           <div className="absolute -right-16 top-52 h-[24rem] w-[24rem] rounded-full border border-white/[0.08]" />
           <div className="absolute -right-4 top-72 h-[14rem] w-[14rem] rounded-full bg-[#c8f169]" />
@@ -548,7 +548,7 @@ export function AuthForm() {
               kinda
             </span>
           </div>
-          <Card className="my-16 w-full max-w-[470px] rounded-[1.75rem] border border-[#e7e6de] bg-[#fffefa] shadow-[0_28px_90px_-42px_rgba(25,28,15,0.28)]">
+          <Card className="my-16 w-full lg:my-0 max-w-[470px] rounded-[1.75rem] border border-[#e7e6de] bg-[#fffefa] shadow-[0_28px_90px_-42px_rgba(25,28,15,0.28)]">
             <CardHeader className="space-y-2 px-7 pb-5 pt-8 sm:px-10 sm:pt-10">
               <div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#87945d]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#a9d64d]" />{" "}
@@ -921,7 +921,7 @@ export function AuthForm() {
                             handleInputChange("gender", val)
                           }
                         >
-                          <SelectTrigger className="h-12 w-full rounded-xl border-[#e5e5dc] bg-[#f8f8f3] shadow-none">
+                          <SelectTrigger className="w-full rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 shadow-none data-[size=default]:h-12">
                             <SelectValue placeholder="Select Your Gender" />
                           </SelectTrigger>
                           <SelectContent>
@@ -1013,7 +1013,7 @@ export function AuthForm() {
                             handleInputChange("aboutMe", e.target.value)
                           }
                           rows={3}
-                          className="h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35"
+                          className="min-h-24 py-3 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35"
                         />
                       </div>
 
@@ -1082,6 +1082,7 @@ export function AuthForm() {
                               )
                             }
                             className={cn(
+                              "h-12 rounded-xl border-[#e5e5dc] bg-[#f8f8f3] px-4 text-sm text-[#171813] shadow-none placeholder:text-[#a1a296] transition focus-visible:border-[#a8cf58] focus-visible:ring-2 focus-visible:ring-[#c8f169]/35",
                               errors.confirmPassword && "border-destructive",
                               "pr-10",
                             )}

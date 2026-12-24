@@ -98,13 +98,13 @@ function SidebarNavigation({
       {/* Mobile Menu Toggle */}
       <button
         onClick={onMobileMenuToggle}
-        className="fixed right-4 top-4 z-50 rounded-xl border border-white/10 bg-[#191a17] p-2.5 shadow-lg transition-colors hover:border-[#c7f36b]/40 lg:hidden"
+        className="fixed right-4 top-4 z-50 rounded-xl border border-white/10 bg-[#171813] p-2.5 shadow-lg transition-colors hover:border-[#c8f169]/40 lg:hidden"
         aria-label="Toggle menu"
       >
         {isMobileMenuOpen ? (
-          <X className="h-5 w-5 text-[#f3f0e8]" />
+          <X className="h-5 w-5 text-[#f4f3ed]" />
         ) : (
-          <Menu className="h-5 w-5 text-[#f3f0e8]" />
+          <Menu className="h-5 w-5 text-[#f4f3ed]" />
         )}
       </button>
 
@@ -120,7 +120,7 @@ function SidebarNavigation({
       <aside
         className={`
           fixed left-0 top-0 z-40 flex h-screen w-72 flex-col
-          border-r border-white/[0.07] bg-[#10110f]
+          border-r border-white/[0.07] bg-[#171813]
           transition-transform duration-300 ease-in-out
           lg:z-30 lg:translate-x-0
           ${
@@ -133,12 +133,12 @@ function SidebarNavigation({
         {/* Brand */}
         <div className="border-b border-white/[0.07] px-7 py-7">
           <Link href="/" className="group flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#c7f36b] text-lg font-black text-[#10110f] transition-transform duration-200 group-hover:rotate-[-5deg]">
-              K
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#c8f169] text-xl font-black tracking-tighter text-[#171813] transition-transform duration-200 group-hover:rotate-[-5deg]">
+              k.
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#f3f0e8]">
+              <h1 className="text-[1.65rem] font-black lowercase tracking-[-0.07em] text-[#f4f3ed]">
                 Kinda
               </h1>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#85877e]">
@@ -165,8 +165,8 @@ function SidebarNavigation({
                 transition-all duration-200
                 ${
                   isActive
-                    ? "bg-[#c7f36b]/10 font-semibold text-[#c7f36b]"
-                    : "text-[#85877e] hover:bg-white/[0.04] hover:text-[#f3f0e8]"
+                    ? "bg-[#c8f169]/10 font-semibold text-[#c8f169]"
+                    : "text-[#85877e] hover:bg-white/[0.04] hover:text-[#f4f3ed]"
                 }
               `;
 
@@ -186,12 +186,12 @@ function SidebarNavigation({
                       className={itemClass}
                     >
                       {isActive && (
-                        <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#c7f36b]" />
+                        <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#c8f169]" />
                       )}
 
                       <Icon
                         className={`h-5 w-5 transition-transform duration-200 group-hover:scale-110 ${
-                          isActive ? "text-[#c7f36b]" : ""
+                          isActive ? "text-[#c8f169]" : ""
                         }`}
                       />
 
@@ -209,12 +209,12 @@ function SidebarNavigation({
                     className={itemClass}
                   >
                     {isActive && (
-                      <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#c7f36b]" />
+                      <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#c8f169]" />
                     )}
 
                     <Icon
                       className={`h-5 w-5 transition-transform duration-200 group-hover:scale-110 ${
-                        isActive ? "text-[#c7f36b]" : ""
+                        isActive ? "text-[#c8f169]" : ""
                       }`}
                     />
 
@@ -222,7 +222,7 @@ function SidebarNavigation({
 
                     {item.id === "notifications" &&
                       notificationCount > 0 && (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c7f36b] px-1.5 text-[10px] font-bold text-[#10110f]">
+                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c8f169] px-1.5 text-[10px] font-bold text-[#171813]">
                           {notificationCount > 99
                             ? "99+"
                             : notificationCount}
@@ -239,7 +239,7 @@ function SidebarNavigation({
         <div className="space-y-3 border-t border-white/[0.07] p-5">
           <Button
             onClick={handleNewPost}
-            className="h-12 w-full rounded-xl bg-[#c7f36b] text-sm font-bold text-[#10110f] shadow-lg shadow-[#c7f36b]/10 transition-all duration-200 hover:bg-[#d5ff7c] hover:shadow-[#c7f36b]/20"
+            className="h-12 w-full rounded-xl bg-[#c8f169] text-sm font-bold text-[#171813] shadow-lg shadow-[#c8f169]/10 transition-all duration-200 hover:bg-[#d4f585] hover:shadow-[#c8f169]/20"
           >
             <Plus className="mr-2 h-5 w-5" />
             New Post

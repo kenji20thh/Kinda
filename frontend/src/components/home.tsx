@@ -351,7 +351,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
         key={comment.id}
         className={`${
           isReply ? "ml-8 mt-2" : "mt-4"
-        } border-l-2 border-white/10 pl-4`}
+        } border-l-2 border-border pl-4`}
       >
         <div className="flex items-start gap-3">
           <Avatar className="h-8 w-8">
@@ -360,7 +360,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
               alt={comment.author.name}
             />
 
-            <AvatarFallback className="bg-[#191a17] text-xs text-[#f3f0e8]">
+            <AvatarFallback className="bg-card text-xs text-foreground">
               {comment.author.name
                 .split(" ")
                 .map((n) => n[0])
@@ -369,18 +369,18 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
           </Avatar>
 
           <div className="flex-1">
-            <div className="rounded-xl border border-white/[0.06] bg-[#191a17] p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-sm font-medium text-[#f3f0e8]">
+                <span className="text-sm font-medium text-foreground">
                   {comment.author.name}
                 </span>
 
-                <span className="text-xs text-[#85877e]">
+                <span className="text-xs text-muted-foreground">
                   {new Date(comment.createdAt).toLocaleString()}
                 </span>
               </div>
 
-              <p className="text-sm text-[#f3f0e8]">{comment.content}</p>
+              <p className="text-sm text-foreground">{comment.content}</p>
 
               {comment.image && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -398,7 +398,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                 size="sm"
                 onClick={() => handleCommentLike(comment.id, postId)}
                 className={`flex h-6 items-center gap-1 px-2 ${
-                  comment.isLiked ? "text-red-500" : "text-[#85877e]"
+                  comment.isLiked ? "text-red-500" : "text-muted-foreground"
                 }`}
               >
                 <Heart
@@ -415,7 +415,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                   variant="ghost"
                   size="sm"
                   onClick={() => handleReply(postId, comment.id)}
-                  className="flex h-6 items-center gap-1 px-2 text-[#85877e]"
+                  className="flex h-6 items-center gap-1 px-2 text-muted-foreground"
                 >
                   <MessageCircle className="h-3 w-3" />
                   <span className="text-xs">Reply</span>
@@ -444,7 +444,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#10110f] text-[#f3f0e8]">
+    <div className="flex min-h-screen bg-background text-foreground">
       <SidebarNavigation
         activeItem="home"
         onNewPost={handleNewPost}
@@ -454,27 +454,27 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
       />
 
       {/* Main Content */}
-      <main className="flex min-w-0 flex-1 justify-center lg:ml-72">
+      <main className="flex min-w-0 flex-1 justify-center lg:ml-72 xl:mr-80">
         <div className="w-full max-w-[680px] px-4 pb-20 lg:pb-8">
           {/* Kinda Header */}
-          <div className="sticky top-0 z-20 -mx-4 mb-6 flex items-center justify-between border-b border-white/[0.07] bg-[#10110f]/90 px-4 pb-4 pt-5 backdrop-blur-xl">
+          <div className="sticky top-0 z-20 -mx-4 mb-6 flex items-center justify-between border-b border-border bg-background/90 px-4 pb-4 pt-5 backdrop-blur-xl">
             <div className="ml-12 flex items-center gap-3 lg:ml-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c7f36b] text-sm font-black tracking-tight text-[#10110f]">
-                K
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#171813] text-base font-black tracking-tighter text-[#c8f169]">
+                k.
               </div>
 
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-[#f3f0e8]">
+                <h2 className="text-xl font-black lowercase tracking-[-0.07em] text-foreground">
                   Kinda
                 </h2>
 
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#85877e]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                   Your circle, your space
                 </p>
               </div>
             </div>
 
-            <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-[#85877e]">
+            <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
               Home
             </span>
           </div>
@@ -484,14 +484,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
             {postsState.map((post) => (
               <Card
                 key={post.id}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-[#191a17] shadow-[0_12px_40px_rgba(0,0,0,0.18)] transition-all duration-300 hover:shadow-lg hover:shadow-[#c7f36b]/5"
+                className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_12px_40px_rgba(25,28,15,0.08)] transition-all duration-300 hover:shadow-lg hover:shadow-[#171813]/5"
               >
                 <CardContent className="p-0">
                   {/* Post Header */}
                   <div className="flex items-start justify-between p-5">
                     <div className="flex items-center gap-4">
                       <Avatar
-                        className="h-12 w-12 cursor-pointer ring-2 ring-[#c7f36b]/20 transition-transform hover:scale-105"
+                        className="h-12 w-12 cursor-pointer ring-2 ring-[#c8f169]/60 transition-transform hover:scale-105"
                         onClick={() =>
                           router.push(
                             `/profile/${
@@ -509,7 +509,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                           alt={post.author.name}
                         />
 
-                        <AvatarFallback className="bg-[#c7f36b]/10 font-bold text-[#c7f36b]">
+                        <AvatarFallback className="bg-[#c8f169]/25 font-bold text-[#5f7226]">
                           {post.author.name
                             .split(" ")
                             .map((n) => n[0])
@@ -520,7 +520,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       <div>
                         <div className="flex items-center gap-2">
                           <h3
-                            className="cursor-pointer font-bold text-[#f3f0e8] transition-colors hover:text-[#c7f36b]"
+                            className="cursor-pointer font-bold text-foreground transition-colors hover:text-[#5f7226]"
                             onClick={() =>
                               router.push(
                                 `/profile/${
@@ -534,7 +534,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                           </h3>
                         </div>
 
-                        <p className="text-xs font-medium text-[#85877e]">
+                        <p className="text-xs font-medium text-muted-foreground">
                           @{post.author.username} •{" "}
                           {new Date(post.createdAt).toLocaleString(undefined, {
                             dateStyle: "medium",
@@ -547,7 +547,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="rounded-full text-[#85877e] hover:text-[#f3f0e8]"
+                      className="rounded-full text-muted-foreground hover:text-foreground"
                     >
                       <MoreHorizontal className="h-5 w-5" />
                     </Button>
@@ -555,7 +555,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                   {/* Post Content */}
                   <div className="px-5 pb-3">
-                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#e4e1d8]">
+                    <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">
                       {post.content}
                     </p>
                   </div>
@@ -574,7 +574,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                   )}
 
                   {/* Post Actions */}
-                  <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.02] px-5 py-3">
+                  <div className="flex items-center justify-between border-t border-border bg-muted/30 px-5 py-3">
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
@@ -583,7 +583,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         className={`flex items-center gap-2 rounded-full px-4 transition-colors hover:bg-red-500/10 ${
                           post.isLiked
                             ? "text-red-500"
-                            : "text-[#85877e] hover:text-red-500"
+                            : "text-muted-foreground hover:text-red-500"
                         }`}
                       >
                         <Heart
@@ -599,7 +599,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleComments(post.id)}
-                        className="flex items-center gap-2 rounded-full px-4 text-[#85877e] transition-colors hover:bg-blue-400/10 hover:text-blue-400"
+                        className="flex items-center gap-2 rounded-full px-4 text-muted-foreground transition-colors hover:bg-blue-400/10 hover:text-blue-400"
                       >
                         <MessageCircle className="h-5 w-5" />
                         <span className="font-medium">{post.comments}</span>
@@ -608,7 +608,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="flex items-center gap-2 rounded-full px-4 text-[#85877e] transition-colors hover:bg-green-400/10 hover:text-green-400"
+                        className="flex items-center gap-2 rounded-full px-4 text-muted-foreground transition-colors hover:bg-green-400/10 hover:text-green-400"
                       >
                         <Share className="h-5 w-5" />
                         <span className="font-medium">{post.shares}</span>
@@ -618,7 +618,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                   {/* Comments Section */}
                   {showComments[post.id] && (
-                    <div className="animate-in slide-in-from-top-2 border-t border-white/[0.07] bg-[#141512] p-5 duration-200">
+                    <div className="animate-in slide-in-from-top-2 border-t border-border bg-muted/50 p-5 duration-200">
                       {/* Comment Input */}
                       <div className="mb-6 flex items-start gap-3">
                         <Avatar className="mt-1 h-9 w-9">
@@ -627,7 +627,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                             alt="You"
                           />
 
-                          <AvatarFallback className="bg-[#c7f36b]/10 text-xs text-[#c7f36b]">
+                          <AvatarFallback className="bg-[#c8f169]/25 text-xs text-[#5f7226]">
                             You
                           </AvatarFallback>
                         </Avatar>
@@ -655,7 +655,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                   );
                                 }
                               }}
-                              className="min-h-[44px] border-white/10 bg-[#10110f]/90 pr-24 focus-visible:ring-[#c7f36b]/30"
+                              className="min-h-[44px] border-border bg-background/90 pr-24 focus-visible:ring-[#c8f169]/50"
                             />
 
                             <div className="absolute right-1 top-1 flex items-center gap-1">
@@ -673,7 +673,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                     [post.id]: false,
                                   }));
                                 }}
-                                className="h-8 w-8 rounded-full p-0 text-[#85877e] hover:text-[#c7f36b]"
+                                className="h-8 w-8 rounded-full p-0 text-muted-foreground hover:text-[#5f7226]"
                               >
                                 <Smile className="h-4 w-4" />
                               </Button>
@@ -692,7 +692,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                     [post.id]: false,
                                   }));
                                 }}
-                                className="h-8 w-8 rounded-full p-0 text-[#85877e] hover:text-[#c7f36b]"
+                                className="h-8 w-8 rounded-full p-0 text-muted-foreground hover:text-[#5f7226]"
                               >
                                 <ImagePlay className="h-4 w-4" />
                               </Button>
@@ -709,7 +709,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                 )
                               }
                               disabled={!newComment[post.id]?.trim()}
-                              className="h-8 rounded-full bg-[#c7f36b] px-4 text-xs font-medium text-[#10110f] hover:bg-[#d5ff7c]"
+                              className="h-8 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground hover:bg-[#34372b]"
                             >
                               <Send className="mr-2 h-3 w-3" />
                               {replyingTo[post.id] ? "Reply" : "Comment"}
@@ -726,7 +726,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                               onEmojiClick={(e) =>
                                 handleEmojiSelect(e.emoji, post.id)
                               }
-                              theme={Theme.DARK}
+                              theme={Theme.LIGHT}
                               width={300}
                               height={400}
                             />
@@ -737,14 +737,14 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                       {/* GIF Picker */}
                       {showGifPicker[post.id] && (
                         <div className="relative z-10 mb-4">
-                          <div className="absolute left-0 top-0 overflow-hidden rounded-xl bg-[#191a17] shadow-2xl">
+                          <div className="absolute left-0 top-0 overflow-hidden rounded-xl bg-card shadow-2xl">
                             <GifPicker
                               onGifClick={(g) =>
                                 handleGifSelect(g.url, post.id)
                               }
                               tenorApiKey="AIzaSyB78CUkLJjdlA67853bVqpcwjJaywRAlaQ"
                               width={300}
-                              theme={Theme.DARK}
+                              theme={Theme.LIGHT}
                             />
                           </div>
                         </div>
@@ -752,8 +752,8 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                       {/* Cancel Reply */}
                       {replyingTo[post.id] && (
-                        <div className="mb-3 flex items-center justify-between rounded-lg border border-[#c7f36b]/15 bg-[#c7f36b]/[0.06] p-2">
-                          <span className="text-xs font-medium text-[#c7f36b]">
+                        <div className="mb-3 flex items-center justify-between rounded-lg border border-[#c8f169]/60 bg-[#c8f169]/15 p-2">
+                          <span className="text-xs font-medium text-[#5f7226]">
                             Replying to comment...
                           </span>
 
@@ -766,7 +766,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                                 [post.id]: null,
                               }))
                             }
-                            className="h-6 text-xs text-[#85877e] hover:text-red-400"
+                            className="h-6 text-xs text-muted-foreground hover:text-red-400"
                           >
                             Cancel
                           </Button>
@@ -782,10 +782,10 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                         {(!post.commentsList ||
                           post.commentsList.length === 0) && (
-                          <div className="rounded-xl border border-dashed border-white/10 bg-[#141512] py-8 text-center">
-                            <MessageCircle className="mx-auto mb-2 h-8 w-8 text-[#85877e]/50" />
+                          <div className="rounded-xl border border-dashed border-border bg-muted/50 py-8 text-center">
+                            <MessageCircle className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
 
-                            <p className="text-sm text-[#85877e]">
+                            <p className="text-sm text-muted-foreground">
                               No comments yet. Be the first to share your
                               thoughts!
                             </p>
@@ -802,21 +802,21 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
       </main>
 
       {/* Right Sidebar */}
-      <aside className="fixed right-0 top-0 hidden h-screen w-80 overflow-y-auto border-l border-white/[0.07] bg-[#10110f]/80 p-6 backdrop-blur-sm xl:block">
+      <aside className="fixed right-0 top-0 hidden h-screen w-80 overflow-y-auto border-l border-border bg-background/80 p-6 backdrop-blur-sm xl:block">
         <div className="mt-4 space-y-6">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85877e]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
             <Input
               placeholder="Search..."
-              className="rounded-full border-white/10 bg-[#191a17] pl-9 focus-visible:ring-[#c7f36b]/30"
+              className="rounded-full border-border bg-card pl-9 focus-visible:ring-[#c8f169]/50"
             />
           </div>
 
           {/* Trending Topics */}
-          <div className="rounded-2xl border border-white/10 bg-[#191a17] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
-            <h3 className="mb-4 text-lg font-bold text-[#f3f0e8]">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_12px_40px_rgba(25,28,15,0.08)]">
+            <h3 className="mb-4 text-lg font-bold text-foreground">
               Trending for you
             </h3>
 
@@ -827,33 +827,33 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                   className="group flex cursor-pointer items-start justify-between"
                 >
                   <div>
-                    <p className="text-xs text-[#85877e]">
+                    <p className="text-xs text-muted-foreground">
                       Trending in Tech
                     </p>
 
-                    <p className="text-sm font-semibold text-[#f3f0e8] transition-colors group-hover:text-[#c7f36b]">
+                    <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-[#5f7226]">
                       #WebDevelopment
                     </p>
 
-                    <p className="text-xs text-[#85877e]">52.4K posts</p>
+                    <p className="text-xs text-muted-foreground">52.4K posts</p>
                   </div>
 
-                  <MoreHorizontal className="h-4 w-4 text-[#85877e] opacity-0 transition-opacity group-hover:opacity-100" />
+                  <MoreHorizontal className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
               ))}
             </div>
 
             <Button
               variant="ghost"
-              className="mt-4 w-full text-sm text-[#c7f36b] hover:bg-[#c7f36b]/10"
+              className="mt-4 w-full text-sm text-[#5f7226] hover:bg-[#c8f169]/25"
             >
               Show more
             </Button>
           </div>
 
           {/* Who to Follow */}
-          <div className="rounded-2xl border border-white/10 bg-[#191a17] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
-            <h3 className="mb-4 text-lg font-bold text-[#f3f0e8]">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_12px_40px_rgba(25,28,15,0.08)]">
+            <h3 className="mb-4 text-lg font-bold text-foreground">
               Who to follow
             </h3>
 
@@ -862,7 +862,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                 <div key={i} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarFallback className="bg-[#24251f] text-[#e4e1d8]">
+                      <AvatarFallback className="bg-muted text-foreground/90">
                         U{i}
                       </AvatarFallback>
                     </Avatar>
@@ -872,7 +872,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
                         User {i}
                       </p>
 
-                      <p className="truncate text-xs text-[#85877e]">
+                      <p className="truncate text-xs text-muted-foreground">
                         @user{i}
                       </p>
                     </div>
@@ -880,7 +880,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
 
                   <Button
                     size="sm"
-                    className="h-8 rounded-full bg-[#c7f36b] px-4 text-xs font-bold text-[#10110f] hover:bg-[#d5ff7c]"
+                    className="h-8 rounded-full bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-[#34372b]"
                   >
                     Follow
                   </Button>
@@ -889,7 +889,7 @@ function HomeFeed({ onNewPost }: HomeFeedProps) {
             </div>
           </div>
 
-          <div className="px-2 text-xs text-[#85877e]">
+          <div className="px-2 text-xs text-muted-foreground">
             <p>© 2026 Kinda. Made for your circle.</p>
           </div>
         </div>

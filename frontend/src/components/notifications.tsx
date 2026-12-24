@@ -75,7 +75,7 @@ function NotificationsPage({ onNewPost }: NotificationsPageProps) {
       case "follow_request":
         return <UserPlus className="h-4 w-4 text-yellow-500" />;
       default:
-        return <Star className="h-4 w-4 text-purple-500" />;
+        return <Star className="h-4 w-4 text-[#5f7226]" />;
     }
   };
 
@@ -225,7 +225,7 @@ function NotificationsPage({ onNewPost }: NotificationsPageProps) {
                             ? "bg-green-500/10"
                             : notification.type === "follow_request"
                             ? "bg-yellow-500/10"
-                            : "bg-purple-500/10"
+                            : "bg-[#c8f169]/25"
                         }`}
                       >
                         {getNotificationIcon(notification.type)}

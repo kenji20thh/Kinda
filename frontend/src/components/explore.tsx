@@ -307,7 +307,7 @@ export function ExplorePage({ onNavigate, onNewPost }: ExplorePageProps) {
                     className="glass-card rounded-2xl p-6 hover:shadow-lg hover:border-primary/30 transition-all duration-300 cursor-pointer group flex flex-col items-center text-center relative overflow-hidden"
                     onClick={() => handleUserClick(user)}
                   >
-                    <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-primary/10 to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-[#c8f169]/30 to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
 
                     <div className="relative z-10 mb-4">
                       <Avatar className="h-24 w-24 ring-4 ring-background shadow-xl group-hover:scale-105 transition-transform duration-300">

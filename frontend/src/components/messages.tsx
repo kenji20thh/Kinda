@@ -773,7 +773,7 @@ export function MessagesPage({
                 className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                   selectedChat?.id === chat.id
                     ? "bg-primary/15 border border-primary/20 shadow-sm"
-                    : "hover:bg-white/5 border border-transparent hover:border-white/10"
+                    : "hover:bg-muted border border-transparent hover:border-border"
                 }`}
               >
                 <div className="relative">
@@ -852,7 +852,7 @@ export function MessagesPage({
                       type="button"
                       onClick={() => handleStartChat(f.id)}
                       disabled={isCreatingChat}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/40 hover:border-primary/30 hover:bg-white/5 transition-all text-left"
+                      className="w-full flex items-center gap-3 p-3 rounded-xl border border-border/40 hover:border-primary/30 hover:bg-muted transition-all text-left"
                     >
                       <Avatar className="h-10 w-10 ring-2 ring-background">
                         <AvatarImage
@@ -1180,7 +1180,7 @@ export function MessagesPage({
                   {showEmojiPicker && (
                     <EmojiPicker
                       onEmojiClick={(e) => handleEmojiSelect(e.emoji)}
-                      theme={Theme.DARK}
+                      theme={Theme.LIGHT}
                       width={320}
                       height={400}
                     />
@@ -1189,7 +1189,7 @@ export function MessagesPage({
                     <GifPicker
                       onGifClick={(g) => handleGifSelect(g.url)}
                       tenorApiKey="AIzaSyB78CUkLJjdlA67853bVqpcwjJaywRAlaQ"
-                      theme={Theme.DARK}
+                      theme={Theme.LIGHT}
                       width={320}
                     />
                   )}
