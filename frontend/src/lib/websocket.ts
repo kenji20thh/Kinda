@@ -1,45 +1,58 @@
 "use client";
 
+import { siteConfig } from "@/config/site.config";
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MessageHandler = (data: any) => void;
 let ws: WebSocket | null = null;
 const listeners: Set<MessageHandler> = new Set();
 
 export function initWebSocket(userId: number) {
-  if (ws && ws.readyState === WebSocket.OPEN) return ws;
+  // reuse a socket that is open or still connecting
+  if (
+    ws &&
+    (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)
+  ) {
+    return ws;
+  }
 
-  ws = new WebSocket("ws://localhost:8080/ws");
+  const socket = new WebSocket(`${siteConfig.domain.replace(/^http/, "ws")}/ws`);
+  ws = socket;
 
-  ws.onopen = () => console.log("WebSocket connected for user", userId);
+  socket.onopen = () => console.log("WebSocket connected for user", userId);
 
-  ws.onmessage = (event) => {
+  socket.onmessage = (event) => {
+    let data;
     try {
-      const data = JSON.parse(event.data);
-      listeners.forEach((listener) => listener(data));
+      data = JSON.parse(event.data);
     } catch (err) {
       console.error("Error parsing WebSocket message:", err);
+      return;
     }
+    listeners.forEach((listener) => listener(data));
   };
 
-  ws.onclose = () => {
+  socket.onclose = () => {
     console.log("WebSocket closed for user", userId);
-    ws = null;
+    // a late close of an old socket must not drop the new one
+    if (ws === socket) ws = null;
   };
 
-  return ws;
+  return socket;
 }
 
-export const getWebSocket = () => ws;
-
+// Listeners outlive the socket, so it is safe to subscribe before it connects.
+// Returns the function that unsubscribes.
 export const addMessageListener = (handler: MessageHandler) => {
   listeners.add(handler);
-  return () => listeners.delete(handler);
+  return () => {
+    listeners.delete(handler);
+  };
 };
 
 export const closeWebSocket = () => {
   if (ws) {
     ws.close();
     ws = null;
-    listeners.clear();
   }
 };

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getWebSocket } from "@/lib/websocket";
+import { addMessageListener } from "@/lib/websocket";
 import { siteConfig } from "@/config/site.config";
 export interface Notification {
   id: number;
@@ -42,11 +42,7 @@ export const useNotificationCount = () => {
     };
     init();
 
-    const ws = getWebSocket();
-    if (!ws) return;
-
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
+    return addMessageListener((data) => {
 
       if (data.channel === "notifications-new") {
         setCount((prev) => prev + 1);
@@ -63,7 +59,7 @@ export const useNotificationCount = () => {
       if (data.channel === "notifications-all-read") {
         setCount(0);
       }
-    };
+    });
   }, []);
 
   return count;
