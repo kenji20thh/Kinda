@@ -16,9 +16,15 @@ func GetAge(DateOfBirth string) int {
 	if err != nil {
 		return -1 // rejected by IsValidAge
 	}
-	now := time.Now()
-	age := now.Year() - birthTime.Year()
+	return ageAt(birthTime.UTC(), time.Now().UTC())
+}
 
+// ageAt counts completed years: one less if this year's birthday is still to come
+func ageAt(birth, now time.Time) int {
+	age := now.Year() - birth.Year()
+	if now.Month() < birth.Month() || (now.Month() == birth.Month() && now.Day() < birth.Day()) {
+		age--
+	}
 	return age
 }
 
