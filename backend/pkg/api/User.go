@@ -84,6 +84,13 @@ func (S *Server) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Email and password are required", http.StatusBadRequest)
 		return
 	}
+	// taken before the password check, so parallel guesses are counted too
+	ip := clientIP(r)
+	if ok, wait := S.loginLimit.Allow(ip); !ok {
+		sendTooManyRequests(w, wait)
+		return
+	}
+
 	url, hashedPassword, id, err := S.GetHashedPasswordFromDB(tools.ToLower(user.Identifier))
 	if err != nil {
 		fmt.Println("Error getting hashed password from DB:", err)
@@ -96,6 +103,9 @@ func (S *Server) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Invalid email or password", http.StatusUnauthorized)
 		return
 	}
+
+	// only failed attempts count against the limit
+	S.loginLimit.Refund(ip)
 
 	err = S.MakeToken(w, id)
 	if err != nil {

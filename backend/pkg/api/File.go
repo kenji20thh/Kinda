@@ -22,6 +22,16 @@ func (S *Server) UploadFileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// checked before the body is read
+	limit := S.anonUploadLimit
+	if _, _, err := S.CheckSession(r); err == nil {
+		limit = S.userUploadLimit
+	}
+	if ok, wait := limit.Allow(clientIP(r)); !ok {
+		sendTooManyRequests(w, wait)
+		return
+	}
+
 	// limit size to 5MB
 	const maxUploadSize = 5 << 20
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadSize)

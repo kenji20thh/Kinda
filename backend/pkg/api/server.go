@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/rs/cors"
@@ -19,6 +20,10 @@ type Server struct {
 	Users        map[int][]*Client
 	sync.RWMutex            // guards Users
 	presence     sync.Mutex // orders online/offline announcements
+
+	loginLimit      *RateLimiter // failed logins
+	anonUploadLimit *RateLimiter // uploads without a session
+	userUploadLimit *RateLimiter // uploads with a session
 }
 
 func (S *Server) Run(addr string) {
@@ -35,6 +40,10 @@ func (S *Server) Run(addr string) {
 			log.Fatalf("failed to close database: %v", err)
 		}
 	}(S.db)
+
+	S.loginLimit = NewRateLimiter(10, time.Minute)
+	S.anonUploadLimit = NewRateLimiter(10, 10*time.Minute)
+	S.userUploadLimit = NewRateLimiter(30, 20*time.Second)
 
 	S.mux = http.NewServeMux()
 	S.initRoutes()
