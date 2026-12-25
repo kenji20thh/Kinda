@@ -51,6 +51,11 @@ func ConnectAndMigrate(dbPath string, migrationsDir string) *sql.DB {
 		log.Fatalf("Error removing orphaned rows: %v", err)
 	}
 
+	// decode text that older versions saved HTML-escaped (runs once)
+	if err := unescapeStoredText(dbPath); err != nil {
+		log.Fatalf("Error unescaping stored text: %v", err)
+	}
+
 	// set in the connection string so that every connection in the pool gets them
 	db, err := sql.Open("sqlite3", dbPath+"?_foreign_keys=on&_journal_mode=WAL")
 	if err != nil {
