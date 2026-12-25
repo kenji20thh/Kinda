@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"strings"
 	"time"
@@ -45,7 +44,7 @@ func (S *Server) CreateGroupHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Insert group
-	res, err := S.db.Exec("INSERT INTO groups (creator_id, title, description, privacy) VALUES (?, ?, ?, ?)", userID, html.EscapeString(group.Title), html.EscapeString(group.Description), privacy)
+	res, err := S.db.Exec("INSERT INTO groups (creator_id, title, description, privacy) VALUES (?, ?, ?, ?)", userID, group.Title, group.Description, privacy)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -167,7 +166,7 @@ func (S *Server) UpdateGroupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = S.db.Exec("UPDATE groups SET title = ?, description = ? WHERE id = ?", html.EscapeString(group.Title), html.EscapeString(group.Description), group.ID)
+	_, err = S.db.Exec("UPDATE groups SET title = ?, description = ? WHERE id = ?", group.Title, group.Description, group.ID)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -590,7 +589,7 @@ func (S *Server) CreateGroupPostHandler(w http.ResponseWriter, r *http.Request) 
 	res, err := S.db.Exec(`
         INSERT INTO posts (user_id, content, image, privacy, group_id)
         VALUES (?, ?, ?, 'public', ?)`, // Group posts are public within the group context, or we can use 'group' privacy if we added it. But schema has 'public' default.
-		userID, html.EscapeString(post.Content), post.Image, post.GroupID,
+		userID, post.Content, post.Image, post.GroupID,
 	)
 
 	if err != nil {
@@ -712,7 +711,7 @@ func (S *Server) CreateGroupEventHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	res, err := S.db.Exec("INSERT INTO events (group_id, title, description, event_datetime) VALUES (?, ?, ?, ?)", event.GroupID, html.EscapeString(event.Title), html.EscapeString(event.Description), event.EventDatetime)
+	res, err := S.db.Exec("INSERT INTO events (group_id, title, description, event_datetime) VALUES (?, ?, ?, ?)", event.GroupID, event.Title, event.Description, event.EventDatetime)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -938,7 +937,7 @@ func (S *Server) SendGroupMessageHandler(w http.ResponseWriter, r *http.Request)
 	}
 
 	// Insert message
-	res, err := S.db.Exec("INSERT INTO group_messages (group_id, sender_id, content) VALUES (?, ?, ?)", msg.GroupID, userID, html.EscapeString(msg.Content))
+	res, err := S.db.Exec("INSERT INTO group_messages (group_id, sender_id, content) VALUES (?, ?, ?)", msg.GroupID, userID, msg.Content)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -953,7 +952,7 @@ func (S *Server) SendGroupMessageHandler(w http.ResponseWriter, r *http.Request)
 		"id":        msgID,
 		"groupId":   msg.GroupID,
 		"senderId":  userID,
-		"content":   html.EscapeString(msg.Content),
+		"content":   msg.Content,
 		"createdAt": time.Now().Format(time.RFC3339),
 		"sender":    sender,
 		"type":      "group_message",

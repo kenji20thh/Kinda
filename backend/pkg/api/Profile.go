@@ -4,7 +4,6 @@ import (
 	tools "SOCIAL-NETWORK/pkg"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"os"
 	"strconv"
@@ -130,10 +129,9 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case !tools.IsValidEmail(user.Email):
 		invalid = "Invalid email"
-	// names come back from the database HTML-escaped, so measure the real text
-	case !tools.IsValidTextLength(html.UnescapeString(user.FirstName), 3, 15):
+	case !tools.IsValidTextLength(user.FirstName, 3, 15):
 		invalid = "First name must be 3 to 15 characters"
-	case !tools.IsValidTextLength(html.UnescapeString(user.LastName), 3, 15):
+	case !tools.IsValidTextLength(user.LastName, 3, 15):
 		invalid = "Last name must be 3 to 15 characters"
 	case !tools.IsValidAge(user.Age):
 		invalid = "Invalid date of birth"
@@ -204,7 +202,7 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
         UPDATE users
         SET first_name = ?, last_name = ?, nickname = NULLIF(?, ''), email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?, age = ?
 		WHERE id = ?
-	`, html.EscapeString(user.FirstName), html.EscapeString(user.LastName), html.EscapeString(user.Nickname), html.EscapeString(user.Email), html.EscapeString(user.DateOfBirth), user.Avatar, html.EscapeString(user.AboutMe), user.IsPrivate, html.EscapeString(user.Url), user.Age, userID,
+	`, user.FirstName, user.LastName, user.Nickname, user.Email, user.DateOfBirth, user.Avatar, user.AboutMe, user.IsPrivate, user.Url, user.Age, userID,
 	)
 	if err != nil {
 		tools.SendJSONError(w, "Failed to update user", http.StatusInternalServerError)

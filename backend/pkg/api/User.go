@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"strings"
 	"time"
@@ -180,17 +179,17 @@ func (S *Server) AddUser(user User) error {
 	query := `INSERT INTO users (first_name, last_name, birthdate, age, avatar, nickname, about_me,email,password,gender, url)
 		VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, ?, ?, ?)`
 	_, err = S.db.Exec(query,
-		html.EscapeString(user.FirstName),
-		html.EscapeString(user.LastName),
-		html.EscapeString(user.DateOfBirth),
+		user.FirstName,
+		user.LastName,
+		user.DateOfBirth,
 		user.Age,
-		html.EscapeString(user.AvatarUrl),
-		html.EscapeString(user.Nickname),
-		html.EscapeString(user.AboutMe),
-		html.EscapeString(user.Email),
+		user.AvatarUrl,
+		user.Nickname,
+		user.AboutMe,
+		user.Email,
 		hashedPassword,
-		html.EscapeString(user.Gender),
-		html.EscapeString(user.Url))
+		user.Gender,
+		user.Url)
 	if err != nil {
 		return err
 	}

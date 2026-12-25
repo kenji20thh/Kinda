@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"strings"
 )
@@ -165,7 +164,7 @@ func (S *Server) SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 
 func (S *Server) SendMessage(message Message, receiverID int) error {
 	query := `INSERT INTO messages (sender_id, receiver_id, id, chat_id, content, type, image) VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''))`
-	_, err := S.db.Exec(query, message.SenderID, receiverID, message.ID, message.ChatID, html.EscapeString(message.Content), message.Type, message.Image)
+	_, err := S.db.Exec(query, message.SenderID, receiverID, message.ID, message.ChatID, message.Content, message.Type, message.Image)
 	if err != nil {
 		fmt.Println(err)
 		return err

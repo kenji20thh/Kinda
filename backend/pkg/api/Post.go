@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"strings"
 	"time"
@@ -44,7 +43,7 @@ func (S *Server) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	res, err := S.db.Exec(`
         INSERT INTO posts (user_id, content, image, privacy)
         VALUES (?, ?, ?, ?)`,
-		userID, html.EscapeString(post.Content), post.Image, post.Privacy,
+		userID, post.Content, post.Image, post.Privacy,
 	)
 
 	if err != nil {

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"html"
 	"net/http"
 	"strings"
 )
@@ -55,8 +54,6 @@ func (S *Server) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		S.ActionMiddleware(r, http.MethodPost, true, true)
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
-	} else if commnet.Type == "text" && tools.ContainsHTML(commnet.Content) {
-		commnet.Content = html.EscapeString(commnet.Content)
 	}
 
 	commentID, err := S.CreateComment(currentUserID, commnet)
