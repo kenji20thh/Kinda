@@ -114,6 +114,17 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+	// same nickname rule as registration. An unchanged older nickname is
+	// accepted, so that its owner can still save the rest of the profile
+	user.Nickname = strings.TrimSpace(user.Nickname)
+	if user.Nickname != "" && !tools.IsValidNickname(user.Nickname) {
+		var current string
+		if err := S.db.QueryRow(`SELECT COALESCE(nickname, '') FROM users WHERE id = ?`, id).Scan(&current); err != nil || !strings.EqualFold(current, user.Nickname) {
+			tools.SendJSONError(w, "Nickname can only contain letters, numbers and _", http.StatusBadRequest)
+			return
+		}
+	}
+
 	// accept only no avatar, the default, an uploaded avatar, or the current one
 	if user.Avatar != "" && user.Avatar != "/uploads/default.jpg" &&
 		!isUploadedFile(user.Avatar, "/uploads/Avatars/") {
@@ -133,6 +144,8 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 	if user.Nickname != "" {
 		user.Url = user.Nickname
 	}
+	// stored in lowercase, as at registration, because login lowercases its input
+	user.Nickname = strings.ToLower(user.Nickname)
 	_, err = S.db.ExecContext(r.Context(), `
         UPDATE users
         SET first_name = ?, last_name = ?, nickname = NULLIF(?, ''), email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?

@@ -29,6 +29,7 @@ func (S *Server) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user.Email = tools.ToLower(user.Email)
+	user.Nickname = strings.TrimSpace(user.Nickname)
 	err, found := S.UserFound(user)
 	if err != nil || found {
 		if found {
@@ -42,7 +43,7 @@ func (S *Server) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user.Age = tools.GetAge(user.DateOfBirth)
-	if strings.TrimSpace(user.Nickname) == "" {
+	if user.Nickname == "" {
 		user.Url = tools.ToUsername(user.Email)
 	} else {
 		user.Url = user.Nickname
@@ -200,10 +201,13 @@ func (S *Server) GetHashedPasswordFromDB(identifier string) (string, string, int
 	var hashedPassword, url string
 	var id int
 
-	err := S.db.QueryRow(`
-		SELECT password, id, url FROM users 
-		WHERE nickname = ? OR email = ?
-	`, identifier, identifier).Scan(&hashedPassword, &id, &url)
+	// nicknames cannot contain @, so each input matches one column only
+	query := `SELECT password, id, url FROM users WHERE nickname = ?`
+	if strings.Contains(identifier, "@") {
+		query = `SELECT password, id, url FROM users WHERE email = ?`
+	}
+
+	err := S.db.QueryRow(query, identifier).Scan(&hashedPassword, &id, &url)
 
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -283,6 +287,11 @@ func (S *Server) ValidateRegisterInput(user User) bool {
 	}
 	if !tools.IsValidTextLength(user.LastName, 3, 15) {
 		fmt.Println("Invalid last name length:", user.LastName)
+		return false
+	}
+	// the nickname is optional
+	if user.Nickname != "" && !tools.IsValidNickname(user.Nickname) {
+		fmt.Println("Invalid nickname:", user.Nickname)
 		return false
 	}
 	if !tools.IsValidAge(user.Age) {
