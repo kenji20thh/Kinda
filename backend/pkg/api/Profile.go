@@ -101,12 +101,17 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var user UserData
-	if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
+	// the outer IsPrivate is a pointer, to tell a missing value from false
+	var input struct {
+		UserData
+		IsPrivate *bool `json:"isPrivate"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		tools.SendJSONError(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
 
+	user := input.UserData
 	id, _ := strconv.Atoi(user.ID)
 
 	if id != userID {
@@ -114,6 +119,35 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+	// same rules as registration, checked before anything is changed
+	user.Email = strings.ToLower(strings.TrimSpace(user.Email))
+	user.FirstName = strings.TrimSpace(user.FirstName)
+	user.LastName = strings.TrimSpace(user.LastName)
+	user.AboutMe = strings.TrimSpace(user.AboutMe)
+	user.Age = tools.GetAge(user.DateOfBirth)
+
+	invalid := ""
+	switch {
+	case !tools.IsValidEmail(user.Email):
+		invalid = "Invalid email"
+	// names come back from the database HTML-escaped, so measure the real text
+	case !tools.IsValidTextLength(html.UnescapeString(user.FirstName), 3, 15):
+		invalid = "First name must be 3 to 15 characters"
+	case !tools.IsValidTextLength(html.UnescapeString(user.LastName), 3, 15):
+		invalid = "Last name must be 3 to 15 characters"
+	case !tools.IsValidAge(user.Age):
+		invalid = "Invalid date of birth"
+	case !tools.AvatarFiles(user.Avatar):
+		invalid = "Invalid avatar"
+	case input.IsPrivate == nil:
+		invalid = "isPrivate is required"
+	}
+	if invalid != "" {
+		tools.SendJSONError(w, invalid, http.StatusBadRequest)
+		return
+	}
+	user.IsPrivate = *input.IsPrivate
+
 	// same nickname rule as registration. An unchanged older nickname is
 	// accepted, so that its owner can still save the rest of the profile
 	user.Nickname = strings.TrimSpace(user.Nickname)
@@ -125,8 +159,8 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// accept only no avatar, the default, an uploaded avatar, or the current one
-	if user.Avatar != "" && user.Avatar != "/uploads/default.jpg" &&
+	// accept only the default, an uploaded avatar, or the current one
+	if user.Avatar != "/uploads/default.jpg" &&
 		!isUploadedFile(user.Avatar, "/uploads/Avatars/") {
 		var current string
 		if err := S.db.QueryRow(`SELECT avatar FROM users WHERE id = ?`, id).Scan(&current); err != nil || current != user.Avatar {
@@ -135,12 +169,32 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// the email and nickname must not belong to someone else. This runs before
+	// the old avatar is deleted, so a refused update loses nothing
+	var taken int
+	var currentUrl string
+	if err := S.db.QueryRow(`SELECT COUNT(*) FROM users WHERE id != ? AND (email = ? OR nickname = ? OR url = ?)`,
+		id, user.Email, strings.ToLower(user.Nickname), user.Nickname).Scan(&taken); err != nil {
+		tools.SendJSONError(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if taken > 0 {
+		tools.SendJSONError(w, "Email or nickname already in use", http.StatusConflict)
+		return
+	}
+	if err := S.db.QueryRow(`SELECT url FROM users WHERE id = ?`, id).Scan(&currentUrl); err != nil {
+		tools.SendJSONError(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	err := S.RemoveOldAvatar(id, user.Avatar)
 	if err != nil {
 		tools.SendJSONError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
+	// the client cannot choose the profile URL
+	user.Url = currentUrl
 	if user.Nickname != "" {
 		user.Url = user.Nickname
 	}
@@ -148,9 +202,9 @@ func (S *Server) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
 	user.Nickname = strings.ToLower(user.Nickname)
 	_, err = S.db.ExecContext(r.Context(), `
         UPDATE users
-        SET first_name = ?, last_name = ?, nickname = NULLIF(?, ''), email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?
+        SET first_name = ?, last_name = ?, nickname = NULLIF(?, ''), email = ?, birthdate = ?, avatar = ?, about_me = ?, is_private = ?, url = ?, age = ?
 		WHERE id = ?
-	`, html.EscapeString(user.FirstName), html.EscapeString(user.LastName), html.EscapeString(user.Nickname), html.EscapeString(user.Email), html.EscapeString(user.DateOfBirth), user.Avatar, html.EscapeString(user.AboutMe), user.IsPrivate, html.EscapeString(user.Url), user.ID,
+	`, html.EscapeString(user.FirstName), html.EscapeString(user.LastName), html.EscapeString(user.Nickname), html.EscapeString(user.Email), html.EscapeString(user.DateOfBirth), user.Avatar, html.EscapeString(user.AboutMe), user.IsPrivate, html.EscapeString(user.Url), user.Age, userID,
 	)
 	if err != nil {
 		tools.SendJSONError(w, "Failed to update user", http.StatusInternalServerError)
