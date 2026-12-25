@@ -24,6 +24,11 @@ func (S *Server) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// an empty string means no image
+	if post.Image != nil && *post.Image == "" {
+		post.Image = nil
+	}
+
 	if strings.TrimSpace(post.Content) == "" && post.Image == nil {
 		tools.SendJSONError(w, "Content cannot be empty", http.StatusBadRequest)
 		return
@@ -34,8 +39,13 @@ func (S *Server) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// only a file uploaded for posts, never a link to another site
 	if post.Image != nil {
 		trimmed := strings.TrimPrefix(*post.Image, "/")
+		if !isUploadedFile("/"+trimmed, "/uploads/Posts/") {
+			tools.SendJSONError(w, "Invalid image", http.StatusBadRequest)
+			return
+		}
 		post.Image = &trimmed
 	}
 
