@@ -14,6 +14,14 @@ func IsValidEmail(email string) bool {
 	return emailRegex.MatchString(email)
 }
 
+var nicknameRegex = regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+
+// IsValidNickname allows only letters, numbers and _, so a nickname
+// can never look like an email address
+func IsValidNickname(nickname string) bool {
+	return nicknameRegex.MatchString(nickname)
+}
+
 // IsValidPassword checks password strength (min 8 chars, uppercase, lowercase, number)
 func IsValidPassword(password string) bool {
 	password = strings.TrimSpace(password)
